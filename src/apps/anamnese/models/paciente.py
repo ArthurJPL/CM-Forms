@@ -1,5 +1,8 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
+
+from apps.anamnese.utils.datas import erro_data_nascimento
 
 
 class Paciente(models.Model):
@@ -29,6 +32,12 @@ class Paciente(models.Model):
 
     def __str__(self):
         return self.nome_completo
+
+    def clean(self):
+        super().clean()
+        erro = erro_data_nascimento(self.data_nascimento)
+        if erro:
+            raise ValidationError({"data_nascimento": erro})
 
     @property
     def primeiro_nome(self):

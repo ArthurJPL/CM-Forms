@@ -8,12 +8,24 @@ from apps.anamnese.selectors.links import listar_links
 from apps.anamnese.selectors.pacientes import listar_pacientes
 from apps.anamnese.selectors.respostas import listar_respostas
 from apps.anamnese.services.pacientes import atualizar_paciente, criar_paciente
+from apps.anamnese.utils.datas import limites_nascimento
 from apps.anamnese.views._comum import (
     dados_do_paciente,
     erros_da_view,
     paginar,
     querystring_sem_page,
 )
+
+
+def _contexto_formulario(*, dados, erros, paciente=None):
+    minimo, maximo = limites_nascimento()
+    return {
+        "dados": dados,
+        "erros": erros,
+        "paciente": paciente,
+        "data_nascimento_min": minimo.isoformat(),
+        "data_nascimento_max": maximo.isoformat(),
+    }
 
 
 @login_required
@@ -47,7 +59,7 @@ def paciente_criar(request):
     return render(
         request,
         "anamnese/pacientes/formulario.html",
-        {"dados": dados, "erros": erros, "paciente": None},
+        _contexto_formulario(dados=dados, erros=erros),
     )
 
 
@@ -92,5 +104,5 @@ def paciente_editar(request, paciente_id):
     return render(
         request,
         "anamnese/pacientes/formulario.html",
-        {"dados": dados, "erros": erros, "paciente": paciente},
+        _contexto_formulario(dados=dados, erros=erros, paciente=paciente),
     )

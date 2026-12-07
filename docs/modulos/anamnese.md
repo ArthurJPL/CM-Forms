@@ -62,6 +62,9 @@ consulta as respostas, baixa anexos/assinaturas e exporta CSV.
 
 - CPF é normalizado para 11 dígitos, valida dígitos verificadores, rejeita sequências repetidas e é
   único; o e-mail é opcional.
+- `data_nascimento` é opcional; quando informada, deve ficar entre `hoje − 115 anos` e `hoje`
+  (fuso `America/Sao_Paulo`), bloqueando datas futuras. O limite considera 29/02 e vale no cadastro,
+  na edição e no Django Admin (`Paciente.clean`; helper em `utils/datas.py`).
 - Só versão publicada gera link; validade padrão de 7 dias, entre 1 e 365.
 - `services/links.py` revoga/reativa links pendentes e registra eventos; link respondido não pode ser
   revogado nem reativado.
@@ -106,7 +109,8 @@ e fechar conexões ao terminar.
 
 ## Testes
 
-- `src/tests/anamnese/unit/` — CPF, condições (`valor_bruto`/`avaliar_condicao`) e proteção de CSV.
+- `src/tests/anamnese/unit/` — CPF, limites de data de nascimento, condições
+  (`valor_bruto`/`avaliar_condicao`) e proteção de CSV.
 - `src/tests/anamnese/integration/` — painel, pacientes, links, construtor/publicação, respostas,
   exportação, fluxo público (GET/POST, 400/404/410), anexos e permissões (403 de colaborador).
 - Execute com `make test` ou

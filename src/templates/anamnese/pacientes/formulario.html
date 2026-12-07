@@ -36,7 +36,7 @@
 
             <label class="flex flex-col gap-1.5">
                 <span class="text-[13px] font-semibold text-neutral">Data de nascimento</span>
-                <input type="date" name="data_nascimento" value="{{ dados.data_nascimento }}" class="input input-bordered w-full bg-base-100 {% if erros.data_nascimento %}input-error{% endif %}">
+                <input type="date" name="data_nascimento" value="{{ dados.data_nascimento }}" min="{{ data_nascimento_min }}" max="{{ data_nascimento_max }}" class="input input-bordered w-full bg-base-100 {% if erros.data_nascimento %}input-error{% endif %}">
                 {% if erros.data_nascimento %}<span class="text-xs text-error">{{ erros.data_nascimento }}</span>{% endif %}
             </label>
 

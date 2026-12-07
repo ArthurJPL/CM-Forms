@@ -6,6 +6,7 @@ from django.utils.dateparse import parse_date
 from apps.anamnese.models import EventoAuditoria, Paciente
 from apps.anamnese.services.auditoria import registrar_evento
 from apps.anamnese.utils.cpf import normalizar_cpf
+from apps.anamnese.utils.datas import erro_data_nascimento
 
 
 def _validar_dados(dados, *, paciente=None):
@@ -28,6 +29,9 @@ def _validar_dados(dados, *, paciente=None):
         data_nascimento = parse_date(data_texto)
         if data_nascimento is None:
             raise ValidationError({"data_nascimento": "Informe uma data válida."})
+        erro = erro_data_nascimento(data_nascimento)
+        if erro:
+            raise ValidationError({"data_nascimento": erro})
 
     email = (dados.get("email") or "").strip()
     if email:

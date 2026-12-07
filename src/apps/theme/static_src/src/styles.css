@@ -2,60 +2,96 @@
 @plugin "daisyui";
 
 /**
-  * Tema "base" do DaisyUI.
+  * Tema Soft UI Dashboard do sistema de anamnese.
   *
-  * Valores PROVISÓRIOS: cada projeto substitui estas cores, raios e fontes pelos tokens
-  * do seu Design System (docs/design_system/) e documenta-os em
-  * docs/exemplos_componentes/tema-e-tokens.md. Se renomear o tema, atualize também o
-  * atributo data-theme em src/templates/base.html.
+  * As cores master são azul névoa (#4f6d8a) e ciano Doppler (#17c1e8),
+  * com gradientes clínicos suaves. Use sempre as cores semânticas do DaisyUI
+  * nos templates.
   */
 @plugin "daisyui/theme" {
   name: "base";
   default: true;
   color-scheme: light;
-  --color-base-100: #FFFFFF;
-  --color-base-200: #F5F6F8;
-  --color-base-300: #E4E7EC;
-  --color-base-content: #1D2433;
-  --color-primary: #2F5BD3;
-  --color-primary-content: #FFFFFF;
-  --color-secondary: #1E3A8A;
-  --color-secondary-content: #FFFFFF;
-  --color-accent: #E6ECFB;
-  --color-accent-content: #1E3A8A;
-  --color-neutral: #1D2433;
-  --color-neutral-content: #FFFFFF;
-  --color-info: #2F5BD3;
-  --color-info-content: #FFFFFF;
-  --color-success: #1B7A43;
-  --color-success-content: #FFFFFF;
-  --color-warning: #F2B53A;
-  --color-warning-content: #3D2800;
-  --color-error: #C0342B;
-  --color-error-content: #FFFFFF;
-  --radius-selector: 1rem;
+  --color-base-100: #ffffff;
+  --color-base-200: #f8f9fa;
+  --color-base-300: #e9ecef;
+  --color-base-content: #344767;
+  --color-primary: #4f6d8a;
+  --color-primary-content: #ffffff;
+  --color-secondary: #64748b;
+  --color-secondary-content: #ffffff;
+  --color-accent: #cffafe;
+  --color-accent-content: #087f9c;
+  --color-neutral: #344767;
+  --color-neutral-content: #ffffff;
+  --color-info: #17c1e8;
+  --color-info-content: #083344;
+  --color-success: #82d616;
+  --color-success-content: #1f3b00;
+  --color-warning: #fbcf33;
+  --color-warning-content: #344767;
+  --color-error: #ea0606;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
   --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
+  --radius-box: 1rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
 }
 
-/* Fontes do projeto: carregue-as em src/templates/base.html e ajuste aqui. */
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 
-/**
-  * A catch-all path to Django template files, JavaScript, and Python files
-  * that contain Tailwind CSS classes and will be scanned by Tailwind to generate the final CSS file.
-  *
-  * If your final CSS file is not being updated after code changes, you may want to broaden or narrow
-  * the scope of this path.
-  */
-@source "../../../../**/*.{html,py,js}";
+@layer base {
+  body {
+    background-color: var(--color-base-200);
+    background-image:
+      radial-gradient(at 0% 0%, rgb(79 109 138 / 0.08) 0, transparent 45%),
+      radial-gradient(at 100% 0%, rgb(23 193 232 / 0.08) 0, transparent 45%);
+    background-attachment: fixed;
+  }
+}
+
+@utility shadow-soft {
+  box-shadow:
+    0 20px 27px 0 rgb(0 0 0 / 0.05),
+    0 4px 8px -4px rgb(0 0 0 / 0.04);
+}
+
+@utility shadow-soft-lg {
+  box-shadow:
+    0 20px 27px -5px rgb(50 50 93 / 0.12),
+    0 8px 16px -8px rgb(0 0 0 / 0.08);
+}
+
+@utility bg-soft-gradient {
+  background-image: linear-gradient(310deg, #4f6d8a 0%, #087f9c 100%);
+}
+
+@utility bg-soft-gradient-info {
+  background-image: linear-gradient(310deg, #2152ff 0%, #21d4fd 100%);
+}
+
+@utility bg-soft-gradient-success {
+  background-image: linear-gradient(310deg, #17ad37 0%, #98ec2d 100%);
+}
+
+@utility bg-soft-gradient-warning {
+  background-image: linear-gradient(310deg, #f53939 0%, #fbcf33 100%);
+}
+
+@utility text-soft-gradient {
+  background-image: linear-gradient(310deg, #4f6d8a 0%, #087f9c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
 /* Classes montadas dinamicamente no template (ex. "row-start-{{ n }}") não são encontradas
    literalmente no código; declare o intervalo possível com @source inline(...):
    @source inline("row-start-{1..24}"); */
+
+@source "../../../../**/*.{html,py,js}";

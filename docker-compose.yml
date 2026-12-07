@@ -40,6 +40,14 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  media-init:
+    <<: *django-service
+    user: root
+    command: sh -c "mkdir -p /app/media && chown -R appuser:appuser /app/media"
+    volumes:
+      - media_files:/app/media
+    restart: "no"
+
   django-web:
     <<: *django-service
     depends_on:
@@ -49,7 +57,11 @@ services:
         condition: service_completed_successfully
       collectstatic:
         condition: service_completed_successfully
+      media-init:
+        condition: service_completed_successfully
     command: gunicorn config.wsgi:application --bind 0.0.0.0:8000
+    volumes:
+      - media_files:/app/media
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import socket; s=socket.create_connection(('localhost',8000),timeout=2); s.close()\""]
       interval: 10s
@@ -119,3 +131,4 @@ services:
 volumes:
   redis_data:
   static_files:
+  media_files:

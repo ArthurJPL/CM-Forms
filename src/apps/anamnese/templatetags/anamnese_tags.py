@@ -5,12 +5,13 @@ register = template.Library()
 
 @register.filter
 def get_item(dicionario, chave):
-    if dicionario is None:
-        return None
+    if not dicionario:
+        return ""
     try:
-        return dicionario.get(chave)
+        valor = dicionario.get(chave, "")
     except AttributeError:
-        return None
+        return ""
+    return "" if valor is None else valor
 
 
 @register.filter

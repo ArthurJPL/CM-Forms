@@ -1,18 +1,32 @@
-# AGENTS.md — Projeto Base
+# AGENTS.md — Anamnese Clínica
 
 ## Objetivo
 
-<!-- PREENCHER: descreva o sistema (o que faz, para quem) ao iniciar um projeto a partir do base. -->
+Sistema interno de anamnese clínica: a equipe cadastra pacientes, mantém modelos de formulário
+versionados, gera links públicos de uso único e consulta/exporta as respostas. O paciente responde sem
+login, uma vez, enquanto o link estiver válido.
 
-Este repositório é o **projeto base** dos sistemas Django internos: stack, estrutura, camadas de código, documentação e ambiente Docker extraídos do Agendamento de Salas (arquitetura herdada do Portal do Analista). Cada sistema novo nasce de uma cópia dele.
+Este repositório nasceu do **projeto base** dos sistemas Django internos: stack, estrutura, camadas de
+código, documentação e ambiente Docker extraídos do Agendamento de Salas (arquitetura herdada do Portal
+do Analista).
 
-Ao alterar o projeto, preserve as regras de acesso por setor, o padrão de apps de domínio e o padrão visual Tailwind CSS / DaisyUI. Mantenha a documentação em `docs/` coerente com a mudança.
+Ao alterar o projeto, preserve as regras de acesso por setor, o padrão de apps de domínio e o padrão
+visual Soft UI sobre Tailwind CSS / DaisyUI. Mantenha a documentação em `docs/` coerente com a mudança.
 
 ## Estado atual do projeto
 
-Concluído: esqueleto Django (`src/config/`), app `core` (`Usuario`, `Setor`, `Cargo`, login/logout, home e a política de acesso — `Setor.gestor_sistema`, `src/apps/core/selectors/permissoes.py`, `src/apps/core/decorators.py`, `src/apps/core/processadores_contexto.py`), app `theme` (Tailwind CSS 4 + DaisyUI 5, tema provisório `base`), integração com Celery, ambiente Docker (`docker-compose.yml`, `docker-compose.dev.yml` e `docker-compose.test.yml`), `Makefile` e suíte de testes por camada (`unit`/`integration`/`e2e`).
+Concluído: esqueleto Django (`src/config/`), app `core` (`Usuario`, `Setor`, `Cargo`, login/logout,
+home que redireciona para o painel e a política de acesso — `Setor.gestor_sistema`,
+`src/apps/core/selectors/permissoes.py`, `src/apps/core/decorators.py`,
+`src/apps/core/processadores_contexto.py`), app `theme` (Tailwind CSS 4 + DaisyUI 5, tema Soft UI
+`base`), app `anamnese` (pacientes, formulários versionados, links públicos, respostas/anexos,
+auditoria e CSV), integração com Celery, ambiente Docker (`docker-compose.yml`,
+`docker-compose.dev.yml` e `docker-compose.test.yml`), `Makefile` e suíte de testes por camada
+(`unit`/`integration`/`e2e`).
 
-<!-- PREENCHER: apps de domínio implementados e planejados. -->
+Apps de domínio implementados: `anamnese` ([documentação](docs/modulos/anamnese.md)). Não há apps de
+domínio planejados no MVP; lembretes/relatórios futuros podem entrar como nova área ou `tasks.py` do
+app existente.
 
 ## Fluxo de desenvolvimento recomendado
 
@@ -63,18 +77,18 @@ Nome do projeto Compose, imagem e portas vêm do `.env` (`COMPOSE_PROJECT_NAME`,
 
 O código Django fica em `src/`. O projeto está em `src/config/` (settings, urls, wsgi, asgi e `celery.py`), os apps em `src/apps/<nome>/`, os templates compartilhados em `src/templates/` (`base.html` e `403.html` na raiz, `partials/` e uma pasta por app) e os testes em `src/tests/<app>/{unit,integration,e2e}/test_*.py`, com helpers compartilhados em `src/tests/_apoio.py`. Use o namespace `apps.<nome>` nos imports Python entre aplicações. `.env`, `staticfiles/` e `media/` ficam na raiz do repositório (`PROJECT_ROOT`).
 
-Registradas em `INSTALLED_APPS` (como `apps.<nome>.apps.<Nome>Config`): `core` e `theme`, além de `django_celery_beat` e `tailwind`.
+Registradas em `INSTALLED_APPS` (como `apps.<nome>.apps.<Nome>Config`): `core`, `anamnese` e `theme`,
+além de `django_celery_beat` e `tailwind`.
 
 - `core`: usuário (`core.Usuario`), setores, cargos, login/logout, a home e a política de acesso (`selectors/permissoes.py`, `decorators.py`, `processadores_contexto.py`);
-- `theme`: build do Tailwind CSS e DaisyUI (`django-tailwind`, `TAILWIND_APP_NAME = "theme"`).
-
-<!-- PREENCHER: apps de domínio (nome, responsabilidade, link para docs/modulos/<app>.md). -->
+- `anamnese`: pacientes, formulários versionados, links públicos de uso único, respostas com anexos/assinatura, auditoria e CSV — [`docs/modulos/anamnese.md`](docs/modulos/anamnese.md);
+- `theme`: build do Tailwind CSS e DaisyUI (`django-tailwind`, `TAILWIND_APP_NAME = "theme"`), tema Soft UI.
 
 Organização de cada app de domínio: pacotes `models/`, `views/` e `admin/` com `__init__.py` reexportando os símbolos públicos; `urls.py` com rotas nomeadas e `app_name` (namespace); escrita em `services/`; leitura composta (filtros, `annotate`, `select_related`) em `selectors/`; tarefas Celery em `tasks.py`. Views são **funções** (sem Class-Based Views), com `@gestor_requerido`/`@login_required`, `messages`, `get_object_or_404` e `@require_POST` nas mutações. **Sem `forms.py`/Django Forms** — views leem `request.POST`/`request.GET` diretamente. Templates do app em `src/templates/<app>/` e testes em `src/tests/<app>/`, nunca dentro do app. Regras completas de cada camada em [`docs/arquitetura/camadas-e-padroes-de-codigo.md`](docs/arquitetura/camadas-e-padroes-de-codigo.md).
 
 ## Banco de dados
 
-Um único alias `default`: PostgreSQL 17 **externo**, apontado por `POSTGRES_*` no `.env`. Não acrescente serviço de banco aos arquivos Compose. <!-- PREENCHER: bases externas, se houver. -->
+Um único alias `default`: PostgreSQL 17 **externo**, apontado por `POSTGRES_*` no `.env`. Não acrescente serviço de banco aos arquivos Compose. Em desenvolvimento local, o banco pode ser um container avulso (fora dos composes) publicado em `POSTGRES_PORT` e acessível por `host.docker.internal`.
 
 As migrations ficam em `src/apps/<app>/migrations/` e são versionadas. O namespace Python `apps.<nome>` não altera o label Django do app: dependências e relações nas migrations usam labels simples como `core`. Crie migrations somente quando modelos Django forem alterados. Revise os arquivos gerados antes de aplicar. Não gere migrations vazias ou não relacionadas à tarefa. O serviço `migrate` do compose completo executa apenas `migrate --noinput`; gere e revise as migrations antes da implantação. Fluxo completo em [`docs/desenvolvimento/migrations.md`](docs/desenvolvimento/migrations.md).
 
@@ -105,7 +119,7 @@ Regras obrigatórias:
 
 ## Interface
 
-O frontend usa Tailwind CSS 4 e DaisyUI 5 pelo app `theme`. O CSS de origem é `src/apps/theme/static_src/src/styles.css`, que define o tema DaisyUI do projeto (provisório `base` até o Design System ser aplicado). O layout base é `src/templates/base.html` (cabeçalho, navegação, mensagens); a tela de login o estende sobrescrevendo o bloco `corpo`. O Design System do projeto fica em `docs/design_system/` e os componentes reutilizáveis são catalogados em `docs/exemplos_componentes/` (um arquivo por componente; índice no `README.md`).
+O frontend usa Tailwind CSS 4 e DaisyUI 5 pelo app `theme`. O CSS de origem é `src/apps/theme/static_src/src/styles.css`, que define o tema DaisyUI `base` com a identidade Soft UI (gradiente azul névoa → ciano Doppler, sombras suaves e Open Sans). O layout autenticado é `src/templates/base.html` (sidebar, cabeçalho, navegação, mensagens); o link público usa `src/templates/base_publica.html`; a tela de login estende o `base.html` sobrescrevendo o bloco `corpo`. O Design System do projeto fica em `docs/design_system/` e os componentes reutilizáveis são catalogados em `docs/exemplos_componentes/` (um arquivo por componente; índice no `README.md`).
 
 Diretrizes:
 

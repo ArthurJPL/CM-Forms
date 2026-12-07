@@ -1,0 +1,185 @@
+{% extends "base_publica.html" %}
+{% load anamnese_tags %}
+
+{% block titulo %}{{ link.versao.formulario.nome }}{% endblock %}
+
+{% block content %}
+<section class="rounded-3xl border border-white/70 bg-base-100 p-6 shadow-soft-lg sm:p-8">
+    <div class="flex flex-col gap-5">
+        <div class="rounded-2xl bg-soft-gradient p-5 text-white shadow-soft">
+            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-white/70">Anamnese</p>
+            <h1 class="mt-2 text-2xl font-bold">{{ link.versao.formulario.nome }}</h1>
+            {% if link.versao.formulario.descricao %}
+                <p class="mt-2 text-sm text-white/80">{{ link.versao.formulario.descricao }}</p>
+            {% endif %}
+            <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/80">
+                <span class="rounded-full bg-white/15 px-3 py-1">{{ link.paciente.nome_publico }}</span>
+                <span class="rounded-full bg-white/15 px-3 py-1 font-mono">{{ link.paciente.cpf_mascarado }}</span>
+                <span class="rounded-full bg-white/15 px-3 py-1">Válido até {{ link.expira_em|date:"d/m/Y H:i" }}</span>
+            </div>
+        </div>
+
+        {% if erros.geral %}
+            <div role="alert" class="alert alert-error alert-soft text-sm"><span>{{ erros.geral }}</span></div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="flex flex-col gap-6" id="form-anamnese">
+            {% csrf_token %}
+
+            {% for campo in campos %}
+                <div data-campo-id="{{ campo.pk }}"
+                     data-condicional="{{ campo.campo_condicional_id|default:'' }}"
+                     data-operador="{{ campo.operador_condicao }}"
+                     data-valor="{{ campo.valor_condicao }}">
+                    {% include "anamnese/publico/campo.html" with campo=campo valor=valores|get_item:campo.pk erro=erros|get_item:campo.pk %}
+                </div>
+            {% endfor %}
+
+            <div class="border-t border-base-300/60 pt-5">
+                <p class="text-xs leading-relaxed text-base-content/50">Confira as respostas antes de enviar. Após o envio, o link não poderá ser utilizado novamente.</p>
+                <button type="submit" class="btn mt-4 h-11 w-full border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">Enviar respostas</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var form = document.getElementById("form-anamnese");
+    if (!form) { return; }
+
+    function valorDoCampo(id) {
+        var inputs = Array.prototype.slice.call(document.querySelectorAll('[name="campo_' + id + '"]'));
+        if (!inputs.length) {
+            var assinatura = document.querySelector('[name="campo_' + id + '_assinatura"]');
+            return assinatura ? assinatura.value : "";
+        }
+        if (inputs.every(function (item) { return item.type === "checkbox"; })) {
+            return inputs.filter(function (item) { return item.checked; }).map(function (item) { return item.value; });
+        }
+        if (inputs.every(function (item) { return item.type === "radio"; })) {
+            var marcado = inputs.filter(function (item) { return item.checked; })[0];
+            return marcado ? marcado.value : "";
+        }
+        return inputs[0].value || "";
+    }
+
+    function compara(origem, operador, alvo) {
+        var alvoTexto = String(alvo || "").trim().toLowerCase();
+        if (Array.isArray(origem)) {
+            var valores = origem.map(function (item) { return String(item).trim().toLowerCase(); });
+            if (operador === "igual") { return valores.indexOf(alvoTexto) !== -1; }
+            if (operador === "diferente") { return valores.indexOf(alvoTexto) === -1; }
+            if (operador === "contem") { return valores.some(function (item) { return item.indexOf(alvoTexto) !== -1; }); }
+            if (operador === "nao_contem") { return !valores.some(function (item) { return item.indexOf(alvoTexto) !== -1; }); }
+            if (operador === "preenchido") { return valores.length > 0; }
+            if (operador === "nao_preenchido") { return valores.length === 0; }
+            return true;
+        }
+
+        var texto = String(origem || "").trim().toLowerCase();
+        if (operador === "igual") { return texto === alvoTexto; }
+        if (operador === "diferente") { return texto !== alvoTexto; }
+        if (operador === "contem") { return texto.indexOf(alvoTexto) !== -1; }
+        if (operador === "nao_contem") { return texto.indexOf(alvoTexto) === -1; }
+        if (operador === "preenchido") { return texto.length > 0; }
+        if (operador === "nao_preenchido") { return texto.length === 0; }
+        if (operador === "maior_que" || operador === "menor_que") {
+            var atual = parseFloat(texto.replace(",", "."));
+            var comparado = parseFloat(alvoTexto.replace(",", "."));
+            if (isNaN(atual) || isNaN(comparado)) { return false; }
+            return operador === "maior_que" ? atual > comparado : atual < comparado;
+        }
+        return true;
+    }
+
+    var blocos = Array.prototype.slice.call(document.querySelectorAll("[data-campo-id]"));
+
+    function atualizarVisibilidade() {
+        var visiveis = {};
+        blocos.forEach(function (bloco) {
+            var id = bloco.dataset.campoId;
+            var origem = bloco.dataset.condicional;
+            if (!origem) {
+                visiveis[id] = true;
+            } else {
+                var origemVisivel = visiveis[origem] !== false;
+                visiveis[id] = origemVisivel && compara(valorDoCampo(origem), bloco.dataset.operador, bloco.dataset.valor);
+            }
+            bloco.hidden = !visiveis[id];
+        });
+    }
+
+    form.addEventListener("input", atualizarVisibilidade);
+    form.addEventListener("change", atualizarVisibilidade);
+    atualizarVisibilidade();
+
+    form.querySelectorAll("[data-assinatura]").forEach(function (area) {
+        var canvas = area.querySelector("canvas");
+        var campo = area.querySelector("[data-assinatura-valor]");
+        var limpar = area.querySelector("[data-assinatura-limpar]");
+        if (!canvas || !campo) { return; }
+
+        var contexto = canvas.getContext("2d");
+        var desenhando = false;
+        var largura = canvas.clientWidth || 600;
+        var proporcao = window.devicePixelRatio || 1;
+        canvas.width = largura * proporcao;
+        canvas.height = 160 * proporcao;
+        contexto.scale(proporcao, proporcao);
+        contexto.lineWidth = 2;
+        contexto.lineCap = "round";
+        contexto.lineJoin = "round";
+        contexto.strokeStyle = "#344767";
+        contexto.fillStyle = "#ffffff";
+        contexto.fillRect(0, 0, canvas.width, canvas.height);
+
+        function posicao(evento) {
+            var retangulo = canvas.getBoundingClientRect();
+            return {
+                x: evento.clientX - retangulo.left,
+                y: evento.clientY - retangulo.top
+            };
+        }
+
+        canvas.addEventListener("pointerdown", function (evento) {
+            desenhando = true;
+            canvas.setPointerCapture(evento.pointerId);
+            var ponto = posicao(evento);
+            contexto.beginPath();
+            contexto.moveTo(ponto.x, ponto.y);
+        });
+
+        canvas.addEventListener("pointermove", function (evento) {
+            if (!desenhando) { return; }
+            var ponto = posicao(evento);
+            contexto.lineTo(ponto.x, ponto.y);
+            contexto.stroke();
+            canvas.dataset.desenhou = "1";
+        });
+
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (nome) {
+            canvas.addEventListener(nome, function () { desenhando = false; });
+        });
+
+        if (limpar) {
+            limpar.addEventListener("click", function () {
+                contexto.clearRect(0, 0, canvas.width, canvas.height);
+                contexto.fillStyle = "#ffffff";
+                contexto.fillRect(0, 0, canvas.width, canvas.height);
+                campo.value = "";
+                delete canvas.dataset.desenhou;
+            });
+        }
+
+        form.addEventListener("submit", function () {
+            if (canvas.dataset.desenhou === "1") {
+                campo.value = canvas.toDataURL("image/png");
+            }
+        });
+    });
+})();
+</script>
+{% endblock %}

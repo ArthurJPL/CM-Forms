@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block titulo %}Formulários{% endblock %}
+{% block secao %}Gestão{% endblock %}
+{% block migalha %}Formulários{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-neutral">Formulários</h1>
+            <p class="mt-1 text-sm text-base-content/60">Construtor de anamneses, versionamento e exportação.</p>
+        </div>
+        <a href="{% url 'anamnese:formulario_criar' %}" class="btn border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">Novo formulário</a>
+    </div>
+
+    <form method="get" class="flex flex-col gap-2 sm:flex-row">
+        <input type="search" name="busca" value="{{ busca }}" placeholder="Buscar formulário..." class="input input-bordered w-full bg-base-100 shadow-soft sm:max-w-md">
+        <button type="submit" class="btn bg-base-100 text-neutral shadow-soft hover:bg-base-200">Buscar</button>
+    </form>
+
+    <section class="overflow-hidden rounded-3xl border border-white/70 bg-base-100 shadow-soft">
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
+                    <tr class="text-xs uppercase tracking-wide text-base-content/50">
+                        <th>Formulário</th>
+                        <th>Versões</th>
+                        <th>Respostas</th>
+                        <th>Situação</th>
+                        <th class="text-right">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for formulario in formularios %}
+                        <tr class="hover:bg-base-200/60">
+                            <td>
+                                <a href="{% url 'anamnese:formulario_versao' formulario.pk %}" class="font-semibold text-neutral hover:text-primary">{{ formulario.nome }}</a>
+                                <p class="max-w-md truncate text-xs text-base-content/50">{{ formulario.descricao|default:"Sem descrição." }}</p>
+                            </td>
+                            <td class="text-sm">{{ formulario.total_versoes }}</td>
+                            <td class="text-sm">{{ formulario.total_respostas }}</td>
+                            <td>
+                                {% with ultima=formulario.ultima_versao %}
+                                    {% if ultima %}
+                                        {% if ultima.publicada %}
+                                            <span class="badge badge-success badge-soft badge-sm">Publicado — v{{ ultima.numero }}</span>
+                                        {% else %}
+                                            <span class="badge badge-warning badge-soft badge-sm">Rascunho — v{{ ultima.numero }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge badge-ghost badge-sm">Sem versões</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td class="text-right">
+                                <div class="flex flex-wrap justify-end gap-1">
+                                    <a href="{% url 'anamnese:formulario_versao' formulario.pk %}" class="btn btn-ghost btn-xs">Editar</a>
+                                    <a href="{% url 'anamnese:formulario_editar' formulario.pk %}" class="btn btn-ghost btn-xs">Dados</a>
+                                    <a href="{% url 'anamnese:formulario_exportar' formulario.pk %}" class="btn btn-ghost btn-xs">CSV</a>
+                                    <form method="post" action="{% url 'anamnese:formulario_duplicar' formulario.pk %}" onsubmit="return confirm('Duplicar este formulário como rascunho?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-ghost btn-xs">Duplicar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="flex flex-col items-center gap-3 py-10 text-center">
+                                    <p class="text-sm text-base-content/55">Nenhum formulário cadastrado.</p>
+                                    <a href="{% url 'anamnese:formulario_criar' %}" class="btn btn-sm border-0 bg-soft-gradient text-white">Criar o primeiro formulário</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

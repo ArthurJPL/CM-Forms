@@ -6,8 +6,10 @@ Papéis de acesso (gestor do sistema × usuário comum) estão documentados cent
 
 Módulos implementados:
 
-<!-- PREENCHER: - [`<app>`](<app>.md) — resumo (decorator principal). -->
+- [`anamnese`](anamnese.md) — pacientes, formulários versionados, links públicos de uso único,
+  respostas com anexos/assinatura, auditoria e CSV (`@login_required` no atendimento;
+  `@gestor_requerido` no construtor e nos anexos).
 
 Módulos previstos:
 
-<!-- PREENCHER -->
+- nenhum no MVP.

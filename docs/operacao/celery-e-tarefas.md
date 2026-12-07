@@ -60,7 +60,8 @@ Regras:
 docker compose -f docker-compose.dev.yml exec django-web python -c "from apps.core.tasks import verificar_celery; print(verificar_celery.delay().get(timeout=10))"
 ```
 
-<!-- PREENCHER: tabela das tarefas do projeto (task, disparo, função). -->
+O MVP da anamnese não possui tarefas assíncronas: todas as operações (respostas, CSV e auditoria) são
+síncronas. O worker e o Beat continuam disponíveis para lembretes/relatórios futuros.
 
 ## Antes de ativar uma tarefa periódica
 

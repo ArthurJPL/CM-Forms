@@ -47,12 +47,13 @@ A coluna **Em uso** indica em quais templates o componente já está implementad
 | Grupo | Componente | Arquivo | Em uso |
 |---|---|---|---|
 | Fundamentos | Tema e tokens | [tema-e-tokens.md](tema-e-tokens.md) | `styles.css` |
-
-<!-- PREENCHER: uma linha por componente, agrupados como no Design System (estrutura da página,
-ações e formulários, retorno e status, navegação, dados e listas, e-mail...). -->
+| Dados e listas | Paginação | [paginacao.md](paginacao.md) | `anamnese/pacientes/lista.html`, `anamnese/links/lista.html`, `anamnese/respostas/lista.html` |
 
 ## Origem
 
-<!-- PREENCHER: de onde vieram os componentes (páginas do Design System) e quais telas os usam. -->
+Os componentes seguem o **Soft UI Dashboard** (cards brancos, gradiente azul névoa → ciano Doppler,
+sombras suaves, cantos arredondados e Open Sans), implementado com classes DaisyUI/Tailwind. O layout base está
+em `src/templates/base.html` (área autenticada) e `src/templates/base_publica.html` (link do paciente);
+os tokens estão em [`tema-e-tokens.md`](tema-e-tokens.md).
 
 O que é específico de uma única tela fica no próprio template e não entra no catálogo.

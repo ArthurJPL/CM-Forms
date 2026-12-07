@@ -2,7 +2,8 @@
 
 ## Objetivo
 
-<!-- PREENCHER: o que o sistema faz, para quem e quais processos automatiza. -->
+Sistema interno de anamnese clínica: cadastro de pacientes, modelos de formulário versionados, links
+públicos de uso único para o paciente responder e consulta/exportação das respostas pela equipe.
 
 Projeto Django dividido em apps de domínio, PostgreSQL, tarefas assíncronas em Celery, front-end com Tailwind CSS + DaisyUI e execução via Docker Compose — arquitetura comum a todos os sistemas derivados do projeto base.
 
@@ -31,11 +32,10 @@ Registradas em `src/config/settings.py` (`INSTALLED_APPS`), todas em `src/apps/`
 
 | Aplicação | Responsabilidade |
 | --- | --- |
-| `core` | usuário customizado (`core.Usuario`), setores, cargos, login/logout, home e a política de acesso (papel de gestor via `Setor.gestor_sistema`, decorator `gestor_requerido`, processadores de contexto) |
+| `core` | usuário customizado (`core.Usuario`), setores, cargos, login/logout, home (redireciona para o painel) e a política de acesso (papel de gestor via `Setor.gestor_sistema`, decorator `gestor_requerido`, processadores de contexto) |
+| `anamnese` | pacientes, formulários versionados, links públicos, respostas/anexos, auditoria e CSV ([documentação](../modulos/anamnese.md)) |
 | `theme` | compilação do Tailwind CSS e DaisyUI via `django-tailwind` |
 | `django_celery_beat` | biblioteca: agendamentos persistidos no PostgreSQL |
-
-<!-- PREENCHER: apps de domínio do projeto. -->
 
 ## Fluxo de uma requisição autenticada
 
@@ -65,6 +65,7 @@ projeto/                              # raiz do repositório (PROJECT_ROOT)
 │   │   │   ├── processadores_contexto.py
 │   │   │   ├── tasks.py              # tarefa-modelo do Celery
 │   │   │   └── migrations/
+│   │   ├── anamnese/                 # pacientes, formulários, links, respostas e auditoria
 │   │   └── theme/                    # app django-tailwind (static_src/ com o tema DaisyUI)
 │   ├── templates/                    # base.html, 403.html, partials/ e uma pasta por app
 │   ├── tests/                        # testes por app e camada (unit/, integration/, e2e/) e _apoio.py

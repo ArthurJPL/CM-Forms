@@ -1,0 +1,18 @@
+{% if pagina.paginator.num_pages > 1 %}
+    <div class="flex flex-col gap-3 border-t border-base-300/60 px-4 py-3 text-xs text-base-content/55 sm:flex-row sm:items-center sm:justify-between">
+        <p>Mostrando {{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }} registro(s).</p>
+        <div class="join">
+            {% if pagina.has_previous %}
+                <a class="join-item btn btn-sm" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ pagina.previous_page_number }}">Anterior</a>
+            {% else %}
+                <span class="join-item btn btn-sm btn-disabled">Anterior</span>
+            {% endif %}
+            <span class="join-item btn btn-sm btn-active">{{ pagina.number }} / {{ pagina.paginator.num_pages }}</span>
+            {% if pagina.has_next %}
+                <a class="join-item btn btn-sm" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ pagina.next_page_number }}">Próxima</a>
+            {% else %}
+                <span class="join-item btn btn-sm btn-disabled">Próxima</span>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

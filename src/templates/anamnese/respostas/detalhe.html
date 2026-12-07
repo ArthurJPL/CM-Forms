@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block titulo %}Resposta {{ resposta.pk }}{% endblock %}
+{% block secao %}Clínica{% endblock %}
+{% block migalha %}Respostas / {{ resposta.paciente.nome_completo }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-5">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-neutral">Resposta #{{ resposta.pk }}</h1>
+            <p class="mt-1 text-sm text-base-content/60">{{ resposta.versao.formulario.nome }} — versão {{ resposta.versao.numero }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'anamnese:respostas' %}" class="btn btn-sm btn-ghost">Voltar</a>
+            <a href="{% url 'anamnese:resposta_exportar' resposta.pk %}" class="btn btn-sm border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">Exportar CSV</a>
+        </div>
+    </div>
+
+    <section class="rounded-3xl border border-white/70 bg-base-100 p-5 shadow-soft">
+        <div class="grid gap-4 text-sm sm:grid-cols-3">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-base-content/45">Paciente</p>
+                <a href="{% url 'anamnese:paciente_detalhe' resposta.paciente_id %}" class="mt-1 block font-semibold text-neutral hover:text-primary">{{ resposta.paciente.nome_completo }}</a>
+                <p class="font-mono text-xs text-base-content/50">{{ resposta.paciente.cpf_formatado }}</p>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-base-content/45">Recebida em</p>
+                <p class="mt-1 text-neutral">{{ resposta.respondido_em|date:"d/m/Y H:i" }}</p>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-base-content/45">Consentimento LGPD</p>
+                {% if resposta.consentimento_lgpd %}
+                    <span class="badge badge-success badge-soft badge-sm mt-1">Aceito em {{ resposta.consentimento_em|date:"d/m/Y H:i" }}</span>
+                {% else %}
+                    <span class="badge badge-ghost badge-sm mt-1">Não registrado</span>
+                {% endif %}
+            </div>
+        </div>
+        {% if usuario_e_gestor %}
+            <div class="mt-4 border-t border-base-300/60 pt-3 text-[11px] text-base-content/45">
+                IP: {{ resposta.ip|default:"—" }} · User agent: {{ resposta.user_agent|default:"—" }}
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="overflow-hidden rounded-3xl border border-white/70 bg-base-100 shadow-soft">
+        <div class="border-b border-base-300/60 px-5 py-4">
+            <h2 class="text-base font-bold text-neutral">Respostas do formulário</h2>
+        </div>
+        <div class="flex flex-col divide-y divide-base-300/60">
+            {% for campo, valor in linhas %}
+                {% if campo.eh_cabecalho %}
+                    <div class="bg-base-200/50 px-5 py-3">
+                        <h3 class="text-sm font-bold uppercase tracking-wide text-base-content/60">{{ campo.rotulo }}</h3>
+                    </div>
+                {% else %}
+                    <div class="grid gap-1 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-6">
+                        <div>
+                            <p class="text-sm font-semibold text-neutral">{{ campo.rotulo }}</p>
+                            <p class="text-[11px] uppercase tracking-wide text-base-content/40">{{ campo.get_tipo_display }}{% if campo.obrigatorio %} · obrigatório{% endif %}</p>
+                        </div>
+                        <div class="text-sm text-base-content/80">
+                            {% if campo.tipo == 'arquivo' %}
+                                {% if valor and valor.anexos.all %}
+                                    <div class="flex flex-col gap-1">
+                                        {% for anexo in valor.anexos.all %}
+                                            {% if usuario_e_gestor %}
+                                                <a href="{% url 'anamnese:anexo_baixar' anexo.pk %}" class="link link-primary text-sm">{{ anexo.nome_original }}</a>
+                                            {% else %}
+                                                <span class="text-sm">{{ anexo.nome_original }}</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-base-content/40">Não enviado.</span>
+                                {% endif %}
+                            {% elif campo.tipo == 'assinatura' %}
+                                {% if valor and valor.anexos.all %}
+                                    {% for anexo in valor.anexos.all %}
+                                        {% if usuario_e_gestor %}
+                                            <a href="{% url 'anamnese:anexo_baixar' anexo.pk %}" class="link link-primary text-sm">Baixar assinatura ({{ anexo.nome_original }})</a>
+                                        {% else %}
+                                            <span class="text-sm">Assinatura registrada.</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-base-content/40">Não assinado.</span>
+                                {% endif %}
+                            {% elif valor %}
+                                <p class="whitespace-pre-line">{{ valor.valor_exibicao|default:"—" }}</p>
+                            {% else %}
+                                <span class="text-base-content/40">Não respondido.</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <p class="px-5 py-8 text-center text-sm text-base-content/50">Esta versão não possui campos.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

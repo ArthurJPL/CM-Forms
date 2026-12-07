@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ formulario.nome }} — v{{ versao.numero }}{% endblock %}
+{% block secao %}Gestão{% endblock %}
+{% block migalha %}Formulários / {{ formulario.nome }} / v{{ versao.numero }}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-2xl font-bold text-neutral">{{ formulario.nome }}</h1>
+                <span class="badge badge-warning badge-soft badge-sm">Rascunho — v{{ versao.numero }}</span>
+            </div>
+            <p class="mt-1 text-sm text-base-content/60">Monte a sequência de campos. A publicação congela esta versão.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'anamnese:formularios' %}" class="btn btn-sm btn-ghost">Voltar</a>
+            <a href="{% url 'anamnese:formulario_editar' formulario.pk %}" class="btn btn-sm bg-base-100 text-neutral shadow-soft hover:bg-base-200">Dados do formulário</a>
+            <form method="post" action="{% url 'anamnese:formulario_publicar' formulario.pk %}" onsubmit="return confirm('Publicar a versão {{ versao.numero }}? Depois de publicada ela não poderá ser alterada.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">Publicar versão</button>
+            </form>
+        </div>
+    </div>
+
+    {% if formulario.versao_publicada_atual %}
+        <div class="rounded-2xl border border-info/20 bg-info/10 px-4 py-3 text-sm text-base-content/70">
+            Versão publicada atual: <strong class="text-neutral">v{{ formulario.versao_publicada_atual.numero }}</strong>. As alterações neste rascunho só chegam aos pacientes após a publicação.
+        </div>
+    {% endif %}
+
+    <div class="flex flex-col gap-3">
+        {% for campo in campos %}
+            <section class="rounded-3xl border border-white/70 bg-base-100 p-5 shadow-soft">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="badge badge-ghost badge-sm font-mono">{{ campo.ordem }}</span>
+                            <span class="badge badge-info badge-soft badge-sm">{{ campo.get_tipo_display }}</span>
+                            {% if campo.obrigatorio %}<span class="badge badge-warning badge-soft badge-sm">Obrigatório</span>{% endif %}
+                            {% if campo.tem_condicao %}<span class="badge badge-accent badge-sm">Condicional</span>{% endif %}
+                        </div>
+                        <h2 class="mt-2 text-base font-bold text-neutral">{{ campo.rotulo }}</h2>
+                        {% if campo.texto_ajuda %}<p class="mt-1 text-xs text-base-content/55">{{ campo.texto_ajuda }}</p>{% endif %}
+                        {% if campo.opcoes %}
+                            <div class="mt-2 flex flex-wrap gap-1">
+                                {% for opcao in campo.opcoes %}
+                                    <span class="badge badge-ghost badge-sm">{{ opcao }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if campo.tem_condicao %}
+                            <p class="mt-2 text-xs text-base-content/60">Exibir se <strong class="text-neutral">{{ campo.campo_condicional.rotulo }}</strong> {{ campo.get_operador_condicao_display }}{% if campo.valor_condicao %} “{{ campo.valor_condicao }}”{% endif %}.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex shrink-0 flex-wrap items-center gap-1">
+                        {% if not forloop.first %}
+                            <form method="post" action="{% url 'anamnese:campo_mover' formulario.pk campo.pk 'cima' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-ghost btn-xs" title="Mover para cima">↑</button>
+                            </form>
+                        {% endif %}
+                        {% if not forloop.last %}
+                            <form method="post" action="{% url 'anamnese:campo_mover' formulario.pk campo.pk 'baixo' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-ghost btn-xs" title="Mover para baixo">↓</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{% url 'anamnese:campo_excluir' formulario.pk campo.pk %}" onsubmit="return confirm('Excluir este campo?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-ghost btn-xs text-error">Excluir</button>
+                        </form>
+                    </div>
+                </div>
+
+                <details class="mt-3 border-t border-base-300/60 pt-3">
+                    <summary class="cursor-pointer text-xs font-semibold text-primary">Editar campo</summary>
+                    <div class="mt-4">
+                        {% include "anamnese/partials/campo_form.html" with campo=campo %}
+                    </div>
+                </details>
+            </section>
+        {% empty %}
+            <div class="rounded-3xl border border-dashed border-base-300 bg-base-100/60 p-8 text-center">
+                <p class="text-sm text-base-content/55">Nenhum campo ainda. Adicione o primeiro abaixo.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <details class="rounded-3xl border border-white/70 bg-base-100 p-5 shadow-soft" open>
+        <summary class="cursor-pointer text-base font-bold text-neutral">Adicionar campo</summary>
+        <div class="mt-5">
+            {% include "anamnese/partials/campo_form.html" with campo=None %}
+        </div>
+    </details>
+</div>
+{% endblock %}

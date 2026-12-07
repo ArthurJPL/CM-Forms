@@ -1,0 +1,23 @@
+<script>
+document.querySelectorAll(".js-copiar").forEach(function (botao) {
+    botao.addEventListener("click", function () {
+        var url = window.location.origin + botao.dataset.url;
+        var original = botao.textContent;
+        function confirmar() {
+            botao.textContent = "Copiado!";
+            setTimeout(function () { botao.textContent = original; }, 2000);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(url).then(confirmar);
+        } else {
+            var campo = document.createElement("textarea");
+            campo.value = url;
+            document.body.appendChild(campo);
+            campo.select();
+            document.execCommand("copy");
+            document.body.removeChild(campo);
+            confirmar();
+        }
+    });
+});
+</script>

@@ -1,0 +1,108 @@
+<form method="post" action="{% if campo %}{% url 'anamnese:campo_editar' formulario.pk campo.pk %}{% else %}{% url 'anamnese:campo_criar' formulario.pk %}{% endif %}" class="flex flex-col gap-5">
+    {% csrf_token %}
+
+    <div class="grid gap-4 sm:grid-cols-2">
+        <label class="flex flex-col gap-1.5">
+            <span class="text-[13px] font-semibold text-neutral">Tipo do campo</span>
+            <select name="tipo" class="select select-bordered w-full bg-base-100" required>
+                {% for valor, rotulo in tipos %}
+                    <option value="{{ valor }}" {% if campo.tipo == valor %}selected{% endif %}>{{ rotulo }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+            <span class="text-[13px] font-semibold text-neutral">Rótulo</span>
+            <input type="text" name="rotulo" value="{{ campo.rotulo }}" maxlength="200" class="input input-bordered w-full bg-base-100" required>
+        </label>
+
+        <label class="flex flex-col gap-1.5 sm:col-span-2">
+            <span class="text-[13px] font-semibold text-neutral">Texto de ajuda</span>
+            <input type="text" name="texto_ajuda" value="{{ campo.texto_ajuda }}" maxlength="500" class="input input-bordered w-full bg-base-100" placeholder="Opcional">
+        </label>
+
+        <label class="flex items-center gap-3 sm:col-span-2">
+            <input type="checkbox" name="obrigatorio" class="checkbox checkbox-primary" {% if campo.obrigatorio %}checked{% endif %}>
+            <span class="text-sm text-base-content/75">Campo obrigatório</span>
+        </label>
+
+        <label class="flex flex-col gap-1.5 sm:col-span-2">
+            <span class="text-[13px] font-semibold text-neutral">Opções (uma por linha)</span>
+            <textarea name="opcoes" rows="4" class="textarea textarea-bordered w-full bg-base-100" placeholder="Usado em seleção única ou múltipla">{% for opcao in campo.opcoes %}{{ opcao }}{% if not forloop.last %}
+{% endif %}{% endfor %}</textarea>
+            <span class="text-xs text-base-content/45">Obrigatório para seleção única e múltipla (mínimo de duas).</span>
+        </label>
+    </div>
+
+    <div class="rounded-2xl border border-base-300/70 bg-base-200/50 p-4">
+        <p class="text-sm font-semibold text-neutral">Condição de exibição</p>
+        <p class="mt-1 text-xs text-base-content/50">O campo só aparece quando a condição for verdadeira. Use um campo anterior.</p>
+
+        <div class="mt-3 grid gap-3 sm:grid-cols-3">
+            <label class="flex flex-col gap-1.5">
+                <span class="text-[12px] font-semibold text-base-content/70">Campo</span>
+                <select name="campo_condicional" class="select select-bordered select-sm w-full bg-base-100">
+                    <option value="">Sem condição</option>
+                    {% for outro in campos %}
+                        {% if outro.tipo != 'cabecalho' and outro.pk != campo.pk %}
+                            {% if not campo %}
+                                <option value="{{ outro.pk }}" {% if campo.campo_condicional_id == outro.pk %}selected{% endif %}>#{{ outro.ordem }} — {{ outro.rotulo }}</option>
+                            {% elif outro.ordem < campo.ordem %}
+                                <option value="{{ outro.pk }}" {% if campo.campo_condicional_id == outro.pk %}selected{% endif %}>#{{ outro.ordem }} — {{ outro.rotulo }}</option>
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+                <span class="text-[12px] font-semibold text-base-content/70">Operador</span>
+                <select name="operador_condicao" class="select select-bordered select-sm w-full bg-base-100">
+                    <option value="">Selecione</option>
+                    {% for valor, rotulo in operadores %}
+                        <option value="{{ valor }}" {% if campo.operador_condicao == valor %}selected{% endif %}>{{ rotulo }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+                <span class="text-[12px] font-semibold text-base-content/70">Valor comparado</span>
+                <input type="text" name="valor_condicao" value="{{ campo.valor_condicao }}" maxlength="200" class="input input-bordered input-sm w-full bg-base-100" placeholder="Ex.: sim">
+            </label>
+        </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-base-300/70 bg-base-200/50 p-4 sm:col-span-2">
+            <p class="text-sm font-semibold text-neutral">Configuração de escala</p>
+            <div class="mt-3 grid gap-3 sm:grid-cols-4">
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-[12px] font-semibold text-base-content/70">Mínimo</span>
+                    <input type="number" name="escala_minimo" value="{{ campo.configuracao.minimo|default:1 }}" class="input input-bordered input-sm w-full bg-base-100">
+                </label>
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-[12px] font-semibold text-base-content/70">Máximo</span>
+                    <input type="number" name="escala_maximo" value="{{ campo.configuracao.maximo|default:5 }}" class="input input-bordered input-sm w-full bg-base-100">
+                </label>
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-[12px] font-semibold text-base-content/70">Rótulo mínimo</span>
+                    <input type="text" name="escala_rotulo_min" value="{{ campo.configuracao.rotulo_min }}" maxlength="100" class="input input-bordered input-sm w-full bg-base-100">
+                </label>
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-[12px] font-semibold text-base-content/70">Rótulo máximo</span>
+                    <input type="text" name="escala_rotulo_max" value="{{ campo.configuracao.rotulo_max }}" maxlength="100" class="input input-bordered input-sm w-full bg-base-100">
+                </label>
+            </div>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+            <span class="text-[13px] font-semibold text-neutral">Máximo de arquivos</span>
+            <input type="number" name="max_arquivos" value="{{ campo.configuracao.max_arquivos|default:5 }}" min="1" max="5" class="input input-bordered w-full bg-base-100 sm:max-w-40">
+            <span class="text-xs text-base-content/45">Usado apenas em upload de arquivo (1 a 5).</span>
+        </label>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-2">
+        <button type="submit" class="btn border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">{% if campo %}Salvar campo{% else %}Adicionar campo{% endif %}</button>
+    </div>
+</form>

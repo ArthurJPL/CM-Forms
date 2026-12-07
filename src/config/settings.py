@@ -30,7 +30,7 @@ INSTALLED_APPS = [
     'tailwind',
     'apps.theme.apps.ThemeConfig',
     'apps.core.apps.CoreConfig',
-    # Apps de domínio do projeto: 'apps.<nome>.apps.<Nome>Config',
+    'apps.anamnese.apps.AnamneseConfig',
 ]
 
 TAILWIND_APP_NAME = 'theme'
@@ -103,7 +103,7 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "home"
+LOGIN_REDIRECT_URL = "anamnese:painel"
 
 LANGUAGE_CODE = 'pt-br'
 

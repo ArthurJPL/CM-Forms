@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if formulario %}Editar formulário{% else %}Novo formulário{% endif %}{% endblock %}
+{% block secao %}Gestão{% endblock %}
+{% block migalha %}Formulários / {% if formulario %}Editar{% else %}Novo{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-2xl">
+    <div class="mb-5 flex items-end justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-neutral">{% if formulario %}Editar formulário{% else %}Novo formulário{% endif %}</h1>
+            <p class="mt-1 text-sm text-base-content/60">Nome e descrição exibidos no painel e para o paciente.</p>
+        </div>
+        <a href="{% url 'anamnese:formularios' %}" class="btn btn-ghost btn-sm">Voltar</a>
+    </div>
+
+    <form method="post" class="rounded-3xl border border-white/70 bg-base-100 p-6 shadow-soft sm:p-8">
+        {% csrf_token %}
+
+        {% if erros.geral %}
+            <div role="alert" class="alert alert-error alert-soft mb-5 text-sm"><span>{{ erros.geral }}</span></div>
+        {% endif %}
+
+        <div class="flex flex-col gap-5">
+            <label class="flex flex-col gap-1.5">
+                <span class="text-[13px] font-semibold text-neutral">Nome</span>
+                <input type="text" name="nome" value="{{ dados.nome }}" maxlength="160" class="input input-bordered w-full bg-base-100 {% if erros.nome %}input-error{% endif %}" required>
+                {% if erros.nome %}<span class="text-xs text-error">{{ erros.nome }}</span>{% endif %}
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+                <span class="text-[13px] font-semibold text-neutral">Descrição</span>
+                <textarea name="descricao" rows="4" class="textarea textarea-bordered w-full bg-base-100 {% if erros.descricao %}textarea-error{% endif %}">{{ dados.descricao }}</textarea>
+                {% if erros.descricao %}<span class="text-xs text-error">{{ erros.descricao }}</span>{% endif %}
+            </label>
+        </div>
+
+        <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <a href="{% url 'anamnese:formularios' %}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">{% if formulario %}Salvar dados{% else %}Criar formulário{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block titulo %}Pacientes{% endblock %}
+{% block secao %}Clínica{% endblock %}
+{% block migalha %}Pacientes{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-neutral">Pacientes</h1>
+            <p class="mt-1 text-sm text-base-content/60">Cadastro e histórico dos pacientes atendidos.</p>
+        </div>
+        <a href="{% url 'anamnese:paciente_criar' %}" class="btn border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">Novo paciente</a>
+    </div>
+
+    <form method="get" class="flex flex-col gap-2 sm:flex-row">
+        <input type="search" name="busca" value="{{ busca }}" placeholder="Buscar por nome, CPF ou e-mail..." class="input input-bordered w-full bg-base-100 shadow-soft sm:max-w-md">
+        <button type="submit" class="btn bg-base-100 text-neutral shadow-soft hover:bg-base-200">Buscar</button>
+    </form>
+
+    <section class="overflow-hidden rounded-3xl border border-white/70 bg-base-100 shadow-soft">
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
+                    <tr class="text-xs uppercase tracking-wide text-base-content/50">
+                        <th>Paciente</th>
+                        <th>CPF</th>
+                        <th>Nascimento</th>
+                        <th>Contato</th>
+                        <th>Situação</th>
+                        <th class="text-right">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for paciente in pagina %}
+                        <tr class="hover:bg-base-200/60">
+                            <td>
+                                <a href="{% url 'anamnese:paciente_detalhe' paciente.pk %}" class="font-semibold text-neutral hover:text-primary">{{ paciente.nome_completo }}</a>
+                                <p class="text-xs text-base-content/50">{{ paciente.email|default:"Sem e-mail" }}</p>
+                            </td>
+                            <td class="whitespace-nowrap font-mono text-xs">{{ paciente.cpf_formatado }}</td>
+                            <td class="whitespace-nowrap text-sm">{{ paciente.data_nascimento|date:"d/m/Y"|default:"—" }}</td>
+                            <td class="whitespace-nowrap text-sm">{{ paciente.telefone|default:"—" }}</td>
+                            <td>
+                                {% if paciente.ativo %}
+                                    <span class="badge badge-success badge-soft badge-sm">Ativo</span>
+                                {% else %}
+                                    <span class="badge badge-ghost badge-sm">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <a href="{% url 'anamnese:paciente_detalhe' paciente.pk %}" class="btn btn-ghost btn-xs">Abrir</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="flex flex-col items-center gap-3 py-10 text-center">
+                                    <p class="text-sm text-base-content/55">Nenhum paciente encontrado.</p>
+                                    <a href="{% url 'anamnese:paciente_criar' %}" class="btn btn-sm border-0 bg-soft-gradient text-white">Cadastrar o primeiro paciente</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "anamnese/partials/paginacao.html" %}
+    </section>
+</div>
+{% endblock %}

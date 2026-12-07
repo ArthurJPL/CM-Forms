@@ -55,7 +55,16 @@ Aplique a mesma política a páginas, APIs, exportações e operações de alter
 
 ## Rotas públicas
 
-`/` (rota `home`, `core.views.home_view`) é pública no base. Se o projeto mantiver a home pública, ela deve ser somente leitura e não expor dado sensível; caso contrário, proteja-a com `@login_required`. Documente aqui toda rota pública.
+- `/` (rota `home`, `core.views.home_view`) exige sessão e redireciona para `anamnese:painel`; o login
+  também envia o usuário autenticado para o painel.
+- `/f/<token>/` (`anamnese:formulario_publico`) é o único endpoint sem sessão. Ele usa token aleatório
+  de 32 bytes, é de uso único, expira (1–365 dias), responde 404/410 para token inválido e aplica rate
+  limit em cache. O HTML exibe apenas primeiro + último nome e CPF mascarado do paciente e responde com
+  `Cache-Control: no-store` e `X-Robots-Tag: noindex`. A view é `csrf_exempt` — o token é a credencial
+  e o formulário deve funcionar em navegadores embutidos/previews com origem opaca (`Origin: null`);
+  todas as demais rotas POST seguem protegidas pelo `CsrfViewMiddleware`.
+- Anexos ficam em `media/privado/` (fora de qualquer URL pública) e só são entregues por
+  `anamnese:anexo_baixar`, protegida por `@gestor_requerido`.
 
 ## Como conceder acesso manualmente
 

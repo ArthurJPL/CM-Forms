@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block titulo %}Gerar link{% endblock %}
+{% block secao %}Clínica{% endblock %}
+{% block migalha %}Pacientes / {{ paciente.nome_completo }} / Novo link{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-2xl">
+    <div class="mb-5 flex items-end justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-neutral">Gerar link de anamnese</h1>
+            <p class="mt-1 text-sm text-base-content/60">{{ paciente.nome_completo }} — {{ paciente.cpf_mascarado }}</p>
+        </div>
+        <a href="{% url 'anamnese:paciente_detalhe' paciente.pk %}" class="btn btn-ghost btn-sm">Voltar</a>
+    </div>
+
+    {% if erro %}
+        <div role="alert" class="alert alert-error alert-soft mb-5 text-sm"><span>{{ erro }}</span></div>
+    {% endif %}
+
+    <form method="post" class="rounded-3xl border border-white/70 bg-base-100 p-6 shadow-soft sm:p-8">
+        {% csrf_token %}
+
+        {% if versoes %}
+            <div class="flex flex-col gap-5">
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-[13px] font-semibold text-neutral">Formulário e versão</span>
+                    <select name="versao" class="select select-bordered w-full bg-base-100" required>
+                        {% for versao in versoes %}
+                            <option value="{{ versao.pk }}">{{ versao.formulario.nome }} — v{{ versao.numero }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="text-xs text-base-content/50">Somente versões publicadas podem ser enviadas.</span>
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                    <span class="text-[13px] font-semibold text-neutral">Validade do link (dias)</span>
+                    <input type="number" name="validade_dias" value="7" min="1" max="365" class="input input-bordered w-full bg-base-100 sm:max-w-40" required>
+                    <span class="text-xs text-base-content/50">Entre 1 e 365 dias. O link é de uso único.</span>
+                </label>
+            </div>
+
+            <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <a href="{% url 'anamnese:paciente_detalhe' paciente.pk %}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">Gerar link</button>
+            </div>
+        {% else %}
+            <div class="flex flex-col items-center gap-3 py-6 text-center">
+                <p class="text-sm text-base-content/60">Nenhum formulário publicado disponível para gerar links.</p>
+                {% if usuario_e_gestor %}
+                    <a href="{% url 'anamnese:formularios' %}" class="btn btn-sm border-0 bg-soft-gradient text-white">Publicar um formulário</a>
+                {% else %}
+                    <p class="text-xs text-base-content/45">Solicite à equipe gestora que publique um formulário.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

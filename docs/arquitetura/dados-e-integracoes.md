@@ -8,7 +8,7 @@ O arquivo `src/config/settings.py` define um único alias de banco.
 | --- | --- | --- |
 | `default` | PostgreSQL 17 | todos os modelos Django: usuários, setores, cargos, agendamentos do Celery Beat e os modelos de domínio |
 
-<!-- PREENCHER: se o projeto consumir bases externas (SQL Server, APIs), acrescente aliases/integrações aqui e em settings.py. -->
+O MVP usa apenas o PostgreSQL principal e o Redis do Celery; não há integrações externas.
 
 O PostgreSQL é **externo**: nenhum arquivo Compose sobe um serviço de banco. Desenvolvimento, implantação e suíte apontam para o servidor configurado pelas variáveis `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` e `POSTGRES_PORT`, que configuram o alias `default`. `POSTGRES_HOST` é um PostgreSQL externo (hostname ou IP do servidor; `host.docker.internal` para um PostgreSQL instalado no próprio host) — nunca `localhost`, que dentro do container é o próprio container. Os serviços Django recebem `extra_hosts: host.docker.internal:host-gateway`, para que esse nome funcione também no Linux.
 

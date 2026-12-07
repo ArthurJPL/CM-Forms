@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block titulo %}Links{% endblock %}
+{% block secao %}Clínica{% endblock %}
+{% block migalha %}Links{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+    <div>
+        <h1 class="text-2xl font-bold text-neutral">Links de anamnese</h1>
+        <p class="mt-1 text-sm text-base-content/60">Acompanhe os links enviados aos pacientes e seus status.</p>
+    </div>
+
+    <form method="get" class="flex flex-col gap-2 sm:flex-row">
+        <input type="search" name="busca" value="{{ busca }}" placeholder="Buscar por paciente, formulário ou token..." class="input input-bordered w-full bg-base-100 shadow-soft sm:max-w-md">
+        <select name="status" class="select select-bordered bg-base-100 shadow-soft sm:w-48">
+            <option value="">Todos os status</option>
+            {% for valor, rotulo in status_choices %}
+                <option value="{{ valor }}" {% if status == valor %}selected{% endif %}>{{ rotulo }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn bg-base-100 text-neutral shadow-soft hover:bg-base-200">Filtrar</button>
+        {% if busca or status %}
+            <a href="{% url 'anamnese:links' %}" class="btn btn-ghost">Limpar</a>
+        {% endif %}
+    </form>
+
+    <section class="overflow-hidden rounded-3xl border border-white/70 bg-base-100 shadow-soft">
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
+                    <tr class="text-xs uppercase tracking-wide text-base-content/50">
+                        <th>Paciente</th>
+                        <th>Formulário</th>
+                        <th>Criado</th>
+                        <th>Expira</th>
+                        <th>Status</th>
+                        <th class="text-right">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in pagina %}
+                        <tr class="hover:bg-base-200/60">
+                            <td>
+                                <a href="{% url 'anamnese:paciente_detalhe' link.paciente_id %}" class="font-semibold text-neutral hover:text-primary">{{ link.paciente.nome_completo }}</a>
+                                <p class="font-mono text-[11px] text-base-content/45">{{ link.paciente.cpf_formatado }}</p>
+                            </td>
+                            <td>
+                                <p class="text-sm text-neutral">{{ link.versao.formulario.nome }}</p>
+                                <p class="text-xs text-base-content/50">Versão {{ link.versao.numero }}</p>
+                            </td>
+                            <td class="whitespace-nowrap text-xs">{{ link.criado_em|date:"d/m/Y H:i" }}</td>
+                            <td class="whitespace-nowrap text-xs">{{ link.expira_em|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge badge-sm badge-soft {% if link.status_atual == 'pendente' %}badge-success{% elif link.status_atual == 'respondido' %}badge-info{% elif link.status_atual == 'revogado' %}badge-error{% else %}badge-warning{% endif %}">{{ link.status_atual.label }}</span>
+                            </td>
+                            <td class="text-right">
+                                <div class="flex justify-end gap-1">
+                                    {% if link.status_atual == 'pendente' %}
+                                        <button type="button" class="btn btn-ghost btn-xs js-copiar" data-url="{{ link.url_publica }}">Copiar</button>
+                                        <form method="post" action="{% url 'anamnese:link_revogar' link.pk %}" onsubmit="return confirm('Revogar este link?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-ghost btn-xs text-error">Revogar</button>
+                                        </form>
+                                    {% elif link.status_atual == 'revogado' or link.status_atual == 'expirado' %}
+                                        <form method="post" action="{% url 'anamnese:link_reativar' link.pk %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="validade_dias" value="7">
+                                            <button type="submit" class="btn btn-ghost btn-xs text-primary">Reativar</button>
+                                        </form>
+                                    {% else %}
+                                        <a href="{% url 'anamnese:resposta_detalhe' link.resposta.pk %}" class="btn btn-ghost btn-xs">Ver resposta</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="py-10 text-center text-sm text-base-content/50">Nenhum link encontrado.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "anamnese/partials/paginacao.html" %}
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% include "anamnese/partials/script_copiar.html" %}
+{% endblock %}

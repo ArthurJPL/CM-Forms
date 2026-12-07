@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block titulo %}{% if paciente %}Editar paciente{% else %}Novo paciente{% endif %}{% endblock %}
+{% block secao %}Clínica{% endblock %}
+{% block migalha %}{% if paciente %}Editar paciente{% else %}Novo paciente{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto w-full max-w-3xl">
+    <div class="mb-5 flex items-end justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-neutral">{% if paciente %}Editar paciente{% else %}Novo paciente{% endif %}</h1>
+            <p class="mt-1 text-sm text-base-content/60">Dados de identificação e contato.</p>
+        </div>
+        <a href="{% if paciente %}{% url 'anamnese:paciente_detalhe' paciente.pk %}{% else %}{% url 'anamnese:pacientes' %}{% endif %}" class="btn btn-ghost btn-sm">Voltar</a>
+    </div>
+
+    <form method="post" class="rounded-3xl border border-white/70 bg-base-100 p-6 shadow-soft sm:p-8">
+        {% csrf_token %}
+
+        {% if erros.geral %}
+            <div role="alert" class="alert alert-error alert-soft mb-5 text-sm"><span>{{ erros.geral }}</span></div>
+        {% endif %}
+
+        <div class="grid gap-5 sm:grid-cols-2">
+            <label class="flex flex-col gap-1.5 sm:col-span-2">
+                <span class="text-[13px] font-semibold text-neutral">Nome completo</span>
+                <input type="text" name="nome_completo" value="{{ dados.nome_completo }}" maxlength="160" class="input input-bordered w-full bg-base-100 {% if erros.nome_completo %}input-error{% endif %}" required>
+                {% if erros.nome_completo %}<span class="text-xs text-error">{{ erros.nome_completo }}</span>{% endif %}
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+                <span class="text-[13px] font-semibold text-neutral">CPF</span>
+                <input type="text" name="cpf" value="{{ dados.cpf }}" inputmode="numeric" placeholder="000.000.000-00" class="input input-bordered w-full bg-base-100 font-mono {% if erros.cpf %}input-error{% endif %}" required>
+                {% if erros.cpf %}<span class="text-xs text-error">{{ erros.cpf }}</span>{% endif %}
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+                <span class="text-[13px] font-semibold text-neutral">Data de nascimento</span>
+                <input type="date" name="data_nascimento" value="{{ dados.data_nascimento }}" class="input input-bordered w-full bg-base-100 {% if erros.data_nascimento %}input-error{% endif %}">
+                {% if erros.data_nascimento %}<span class="text-xs text-error">{{ erros.data_nascimento }}</span>{% endif %}
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+                <span class="text-[13px] font-semibold text-neutral">Telefone</span>
+                <input type="text" name="telefone" value="{{ dados.telefone }}" maxlength="20" placeholder="(00) 00000-0000" class="input input-bordered w-full bg-base-100 {% if erros.telefone %}input-error{% endif %}">
+                {% if erros.telefone %}<span class="text-xs text-error">{{ erros.telefone }}</span>{% endif %}
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+                <span class="text-[13px] font-semibold text-neutral">E-mail</span>
+                <input type="email" name="email" value="{{ dados.email }}" maxlength="254" class="input input-bordered w-full bg-base-100 {% if erros.email %}input-error{% endif %}">
+                {% if erros.email %}<span class="text-xs text-error">{{ erros.email }}</span>{% endif %}
+            </label>
+
+            <label class="flex flex-col gap-1.5 sm:col-span-2">
+                <span class="text-[13px] font-semibold text-neutral">Observações</span>
+                <textarea name="observacoes" rows="4" class="textarea textarea-bordered w-full bg-base-100 {% if erros.observacoes %}textarea-error{% endif %}">{{ dados.observacoes }}</textarea>
+                {% if erros.observacoes %}<span class="text-xs text-error">{{ erros.observacoes }}</span>{% endif %}
+            </label>
+        </div>
+
+        <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <a href="{% if paciente %}{% url 'anamnese:paciente_detalhe' paciente.pk %}{% else %}{% url 'anamnese:pacientes' %}{% endif %}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">{% if paciente %}Salvar alterações{% else %}Cadastrar paciente{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

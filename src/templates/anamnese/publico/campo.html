@@ -1,0 +1,95 @@
+{% load anamnese_tags %}
+
+{% if campo.eh_cabecalho %}
+    <div class="rounded-2xl bg-base-200/70 px-4 py-3">
+        <h2 class="text-lg font-bold text-neutral">{{ campo.rotulo }}</h2>
+        {% if campo.texto_ajuda %}<p class="mt-1 text-sm text-base-content/55">{{ campo.texto_ajuda }}</p>{% endif %}
+    </div>
+{% else %}
+    <div class="flex flex-col gap-2">
+        {% if campo.tipo != 'consentimento' %}
+            <div>
+                <label class="text-sm font-semibold text-neutral" {% if campo.tipo != 'selecao_unica' and campo.tipo != 'selecao_multipla' and campo.tipo != 'sim_nao' %}for="campo-{{ campo.pk }}"{% endif %}>
+                    {{ campo.rotulo }}
+                    {% if campo.obrigatorio %}<span class="text-error" aria-hidden="true">*</span>{% endif %}
+                </label>
+                {% if campo.texto_ajuda %}<p class="mt-0.5 text-xs text-base-content/50">{{ campo.texto_ajuda }}</p>{% endif %}
+            </div>
+        {% endif %}
+
+        {% if campo.tipo == 'texto_curto' %}
+            <input id="campo-{{ campo.pk }}" type="text" name="campo_{{ campo.pk }}" value="{{ valor }}" maxlength="5000" class="input input-bordered w-full bg-base-100" {% if campo.obrigatorio %}aria-required="true"{% endif %}>
+        {% elif campo.tipo == 'texto_longo' %}
+            <textarea id="campo-{{ campo.pk }}" name="campo_{{ campo.pk }}" rows="4" maxlength="5000" class="textarea textarea-bordered w-full bg-base-100" {% if campo.obrigatorio %}aria-required="true"{% endif %}>{{ valor }}</textarea>
+        {% elif campo.tipo == 'numero' %}
+            <input id="campo-{{ campo.pk }}" type="number" name="campo_{{ campo.pk }}" value="{{ valor }}" step="any" class="input input-bordered w-full bg-base-100" {% if campo.obrigatorio %}aria-required="true"{% endif %}>
+        {% elif campo.tipo == 'data' %}
+            <input id="campo-{{ campo.pk }}" type="date" name="campo_{{ campo.pk }}" value="{{ valor }}" class="input input-bordered w-full bg-base-100" {% if campo.obrigatorio %}aria-required="true"{% endif %}>
+        {% elif campo.tipo == 'selecao_unica' %}
+            <div class="flex flex-col gap-2" role="radiogroup" aria-required="{{ campo.obrigatorio|yesno:'true,false' }}">
+                {% for opcao in campo.opcoes %}
+                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3 text-sm transition hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                        <input type="radio" name="campo_{{ campo.pk }}" value="{{ opcao }}" class="radio radio-primary radio-sm" {% if valor == opcao %}checked{% endif %}>
+                        <span>{{ opcao }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        {% elif campo.tipo == 'selecao_multipla' %}
+            <div class="flex flex-col gap-2">
+                {% for opcao in campo.opcoes %}
+                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3 text-sm transition hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                        <input type="checkbox" name="campo_{{ campo.pk }}" value="{{ opcao }}" class="checkbox checkbox-primary checkbox-sm" {% if valor and opcao in valor %}checked{% endif %}>
+                        <span>{{ opcao }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        {% elif campo.tipo == 'sim_nao' %}
+            <div class="flex flex-wrap gap-2" role="radiogroup" aria-required="{{ campo.obrigatorio|yesno:'true,false' }}">
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-5 py-3 text-sm transition hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                    <input type="radio" name="campo_{{ campo.pk }}" value="sim" class="radio radio-primary radio-sm" {% if valor == 'sim' or valor == 'Sim' %}checked{% endif %}>
+                    <span>Sim</span>
+                </label>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-base-300 bg-base-100 px-5 py-3 text-sm transition hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                    <input type="radio" name="campo_{{ campo.pk }}" value="nao" class="radio radio-primary radio-sm" {% if valor == 'nao' or valor == 'Não' or valor == 'não' %}checked{% endif %}>
+                    <span>Não</span>
+                </label>
+            </div>
+        {% elif campo.tipo == 'escala' %}
+            <select id="campo-{{ campo.pk }}" name="campo_{{ campo.pk }}" class="select select-bordered w-full bg-base-100" {% if campo.obrigatorio %}aria-required="true"{% endif %}>
+                <option value="">Selecione</option>
+                {% for numero in campo.configuracao|faixa_escala %}
+                    <option value="{{ numero }}" {% if valor == numero|stringformat:"s" %}selected{% endif %}>{{ numero }}</option>
+                {% endfor %}
+            </select>
+            {% if campo.configuracao.rotulo_min or campo.configuracao.rotulo_max %}
+                <div class="flex justify-between text-[11px] text-base-content/45">
+                    <span>{{ campo.configuracao.rotulo_min }}</span>
+                    <span>{{ campo.configuracao.rotulo_max }}</span>
+                </div>
+            {% endif %}
+        {% elif campo.tipo == 'arquivo' %}
+            <input id="campo-{{ campo.pk }}" type="file" name="campo_{{ campo.pk }}" multiple accept=".pdf,.jpg,.jpeg,.png" class="file-input file-input-bordered w-full bg-base-100" {% if campo.obrigatorio %}aria-required="true"{% endif %}>
+            <p class="text-xs text-base-content/50">PDF, JPG, JPEG ou PNG, até 10 MB cada. Máximo de {{ campo.configuracao.max_arquivos|default:5 }} arquivo(s).</p>
+            {% if erro %}<p class="text-xs text-base-content/50">Selecione os arquivos novamente após corrigir o erro.</p>{% endif %}
+        {% elif campo.tipo == 'assinatura' %}
+            <div data-assinatura class="rounded-2xl border border-base-300 bg-base-100 p-3">
+                <canvas class="h-40 w-full touch-none rounded-xl border border-dashed border-base-300 bg-white" aria-label="Área para assinatura"></canvas>
+                <input type="hidden" name="campo_{{ campo.pk }}_assinatura" value="{{ valor }}" data-assinatura-valor>
+                <div class="mt-2 flex items-center justify-between gap-3">
+                    <p class="text-xs text-base-content/50">Assine com o dedo ou o mouse.</p>
+                    <button type="button" class="btn btn-ghost btn-xs" data-assinatura-limpar>Limpar</button>
+                </div>
+            </div>
+        {% elif campo.tipo == 'consentimento' %}
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-base-300 bg-base-100 px-4 py-3 text-sm transition hover:bg-base-200/60 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                <input type="checkbox" name="campo_{{ campo.pk }}" value="sim" class="checkbox checkbox-primary checkbox-sm mt-0.5" {% if valor %}checked{% endif %}>
+                <span>
+                    {{ campo.rotulo }}{% if campo.obrigatorio %} <span class="text-error">*</span>{% endif %}
+                    {% if campo.texto_ajuda %}<span class="mt-1 block text-xs text-base-content/50">{{ campo.texto_ajuda }}</span>{% endif %}
+                </span>
+            </label>
+        {% endif %}
+
+        {% if erro %}<p class="text-xs font-medium text-error">{{ erro }}</p>{% endif %}
+    </div>
+{% endif %}

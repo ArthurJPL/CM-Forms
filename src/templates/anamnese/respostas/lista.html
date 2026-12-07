@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block titulo %}Respostas{% endblock %}
+{% block secao %}Clínica{% endblock %}
+{% block migalha %}Respostas{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-5">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-neutral">Respostas</h1>
+            <p class="mt-1 text-sm text-base-content/60">Anamneses recebidas pelos links públicos.</p>
+        </div>
+        {% if formulario %}
+            <a href="{% url 'anamnese:formulario_exportar' formulario.pk %}{% if versao %}?versao={{ versao.pk }}{% endif %}" class="btn border-0 bg-soft-gradient text-white shadow-soft hover:opacity-90">Exportar CSV</a>
+        {% endif %}
+    </div>
+
+    <form method="get" class="flex flex-col gap-2 sm:flex-row">
+        <input type="search" name="busca" value="{{ busca }}" placeholder="Buscar por paciente..." class="input input-bordered w-full bg-base-100 shadow-soft sm:max-w-md">
+        <select name="formulario" class="select select-bordered bg-base-100 shadow-soft sm:w-64">
+            <option value="">Todos os formulários</option>
+            {% for item in formularios %}
+                <option value="{{ item.pk }}" {% if formulario.pk == item.pk %}selected{% endif %}>{{ item.nome }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn bg-base-100 text-neutral shadow-soft hover:bg-base-200">Filtrar</button>
+        {% if busca or formulario %}
+            <a href="{% url 'anamnese:respostas' %}" class="btn btn-ghost">Limpar</a>
+        {% endif %}
+    </form>
+
+    <section class="overflow-hidden rounded-3xl border border-white/70 bg-base-100 shadow-soft">
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead>
+                    <tr class="text-xs uppercase tracking-wide text-base-content/50">
+                        <th>Paciente</th>
+                        <th>Formulário</th>
+                        <th>Recebida em</th>
+                        <th>LGPD</th>
+                        <th class="text-right">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resposta in pagina %}
+                        <tr class="hover:bg-base-200/60">
+                            <td>
+                                <a href="{% url 'anamnese:paciente_detalhe' resposta.paciente_id %}" class="font-semibold text-neutral hover:text-primary">{{ resposta.paciente.nome_completo }}</a>
+                                <p class="font-mono text-[11px] text-base-content/45">{{ resposta.paciente.cpf_formatado }}</p>
+                            </td>
+                            <td>
+                                <p class="text-sm text-neutral">{{ resposta.versao.formulario.nome }}</p>
+                                <p class="text-xs text-base-content/50">Versão {{ resposta.versao.numero }}</p>
+                            </td>
+                            <td class="whitespace-nowrap text-xs">{{ resposta.respondido_em|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if resposta.consentimento_lgpd %}
+                                    <span class="badge badge-success badge-soft badge-sm">Aceito</span>
+                                {% else %}
+                                    <span class="badge badge-ghost badge-sm">Pendente</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <div class="flex justify-end gap-1">
+                                    <a href="{% url 'anamnese:resposta_detalhe' resposta.pk %}" class="btn btn-ghost btn-xs">Ver</a>
+                                    <a href="{% url 'anamnese:resposta_exportar' resposta.pk %}" class="btn btn-ghost btn-xs">CSV</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="py-10 text-center text-sm text-base-content/50">Nenhuma resposta encontrada.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "anamnese/partials/paginacao.html" %}
+    </section>
+</div>
+{% endblock %}

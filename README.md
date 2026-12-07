@@ -1,6 +1,6 @@
-# Anamnese Clínica
+# CM Forms
 
-Sistema interno de anamnese clínica: a equipe cadastra pacientes, mantém modelos de formulário
+O CM Forms é o sistema interno de anamnese clínica: a equipe cadastra pacientes, mantém modelos de formulário
 versionados, gera links públicos de uso único e consulta/exporta as respostas. O paciente responde sem
 login, uma vez, enquanto o link estiver válido.
 
@@ -18,6 +18,14 @@ O que já vem pronto:
 - Celery, Celery Beat (agendamentos no banco) e Flower;
 - Docker Compose de desenvolvimento (autoreload + Tailwind watch), completo (Gunicorn + Nginx) e de testes (runner isolado), com um `Makefile` de atalhos; o PostgreSQL é externo e nenhum compose sobe banco;
 - suíte de testes por camada (`unit`/`integration`/`e2e`, `make test`, Bandit) e a estrutura de `docs/` (arquitetura, segurança, desenvolvimento, operação, design system e catálogo de componentes).
+
+## Telas
+
+| Painel | Formulário público | Login |
+| --- | --- | --- |
+| ![Painel](docs/screenshots/painel.png) | ![Formulário público](docs/screenshots/formulario-publico.png) | ![Login](docs/screenshots/login.png) |
+
+Telas com dados fictícios de demonstração.
 
 ## Tecnologias
 
@@ -126,7 +134,7 @@ docker compose exec django-web python manage.py check
 docker compose down
 ```
 
-`docker compose down -v` apaga os volumes (Redis e estáticos); o banco externo não é afetado. Não use com dados que precisa manter.
+`docker compose down -v` apaga os volumes (`redis_data`, `static_files` e `media_files`); o banco externo não é afetado. Anexos e assinaturas em `media_files` serão perdidos. Não use com dados que precisa manter.
 
 ## Comandos frequentes
 

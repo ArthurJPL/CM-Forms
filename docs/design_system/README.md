@@ -2,7 +2,7 @@
 
 Fonte visual do projeto: cores, tipografia, raios, estados e as telas de referência. Cada sistema derivado do base tem o **seu** Design System; esta pasta só define onde ele fica e como ele chega ao código.
 
-> **Anamnese Clínica:** o Design System adotado é o **Soft UI Dashboard**, reproduzido com Tailwind CSS
+> **CM Forms:** o Design System adotado é o **Soft UI Dashboard**, reproduzido com Tailwind CSS
 > 4 + DaisyUI 5 e paleta master azul névoa/ciano Doppler. Os tokens estão em
 > `src/apps/theme/static_src/src/styles.css` e documentados em
 > [`../exemplos_componentes/tema-e-tokens.md`](../exemplos_componentes/tema-e-tokens.md). A fonte visual

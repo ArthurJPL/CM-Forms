@@ -114,7 +114,7 @@ docker compose up --build -d
 docker compose down
 ```
 
-`docker compose down -v` também remove os volumes (`redis_data`, `static_files`). O banco é externo e não é afetado. Use apenas quando a intenção for recriar completamente o ambiente.
+`docker compose down -v` também remove os volumes (`redis_data`, `static_files` e `media_files`). O banco é externo e não é afetado, mas anexos e assinaturas salvos em `media_files` serão perdidos. Use apenas quando a intenção for recriar completamente o ambiente.
 
 ## Poetry e atualização das dependências
 

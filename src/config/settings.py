@@ -10,7 +10,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 
 # Nome exibido no título das páginas, no cabeçalho e no rodapé.
-APP_NOME = os.getenv("APP_NOME", "Projeto Base")
+APP_NOME = os.getenv("APP_NOME", "CM Forms")
 
 SECRET_KEY = os.getenv('SECRET_KEY')
 

@@ -11,7 +11,7 @@ cp .env.example .env
 
 | Variável | Padrão | Descrição |
 | --- | --- | --- |
-| `APP_NOME` | `Projeto Base` no código; `Anamnese Clínica` no `.env.example` | nome exibido no título das páginas, no cabeçalho e no rodapé |
+| `APP_NOME` | `CM Forms` no código e no `.env.example` | nome exibido no título das páginas, no cabeçalho e no rodapé |
 | `COMPOSE_PROJECT_NAME` | nome da pasta | prefixo de containers, volumes e rede do Compose — use um valor único por projeto |
 | `APP_IMAGE` | `projeto-base` | nome da imagem Docker (`:dev` no desenvolvimento, `:latest` no completo) |
 | `APP_PORT` | `8001` | porta da aplicação no host (Nginx no completo, `runserver` no dev) |

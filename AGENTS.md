@@ -1,4 +1,4 @@
-# AGENTS.md — Anamnese Clínica
+# AGENTS.md — CM Forms
 
 ## Objetivo
 

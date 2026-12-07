@@ -1,6 +1,8 @@
-from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect
 
 
+@login_required
 def home_view(request):
-    """Página inicial pública. Cada projeto substitui o conteúdo por seu painel/atalhos."""
-    return render(request, "core/home.html")
+    """Ponto de entrada autenticado: leva ao painel da anamnese."""
+    return redirect("anamnese:painel")

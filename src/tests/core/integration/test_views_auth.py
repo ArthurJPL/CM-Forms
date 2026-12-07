@@ -16,11 +16,11 @@ class LoginViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "core/login.html")
 
-    def test_credenciais_validas_autenticam_e_redirecionam_para_home(self):
+    def test_credenciais_validas_autenticam_e_redirecionam_para_o_painel(self):
         response = self.client.post(
             reverse("login"), {"email": "ana@exemplo.com", "password": "senha-forte-123"}
         )
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, reverse("anamnese:painel"))
         self.assertEqual(int(self.client.session["_auth_user_id"]), self.usuario.pk)
 
     def test_credenciais_validas_respeitam_next(self):
@@ -31,6 +31,17 @@ class LoginViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, "/admin/")
 
+    def test_next_externo_e_ignorado(self):
+        response = self.client.post(
+            reverse("login"),
+            {
+                "email": "ana@exemplo.com",
+                "password": "senha-forte-123",
+                "next": "https://exemplo-malicioso.test/",
+            },
+        )
+        self.assertRedirects(response, reverse("anamnese:painel"))
+
     def test_credenciais_invalidas_mostram_erro(self):
         response = self.client.post(
             reverse("login"), {"email": "ana@exemplo.com", "password": "errada"}
@@ -39,10 +50,10 @@ class LoginViewTests(TestCase):
         self.assertContains(response, "E-mail ou senha inválidos.")
         self.assertNotIn("_auth_user_id", self.client.session)
 
-    def test_usuario_autenticado_e_redirecionado_para_home(self):
+    def test_usuario_autenticado_e_redirecionado_para_o_painel(self):
         self.client.force_login(self.usuario)
         response = self.client.get(reverse("login"))
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, reverse("anamnese:painel"))
 
     def test_logout_exige_post(self):
         self.client.force_login(self.usuario)

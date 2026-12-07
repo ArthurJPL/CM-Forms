@@ -1,11 +1,12 @@
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect("home")
+        return redirect("anamnese:painel")
 
     erro = None
     email = ""
@@ -17,7 +18,13 @@ def login_view(request):
         user = authenticate(request, username=email, password=senha)
         if user is not None:
             auth_login(request, user)
-            return redirect(proximo or "home")
+            if proximo and url_has_allowed_host_and_scheme(
+                proximo,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(proximo)
+            return redirect("anamnese:painel")
         erro = "E-mail ou senha inválidos."
 
     return render(request, "core/login.html", {"erro": erro, "email": email, "proximo": proximo})

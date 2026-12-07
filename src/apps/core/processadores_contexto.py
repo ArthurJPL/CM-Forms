@@ -5,7 +5,32 @@ from apps.core.selectors.permissoes import usuario_e_gestor
 # Namespace de URL -> seção da navegação. Cada app de domínio registra aqui a sua
 # (ex. "pedidos": "pedidos"); rotas sem namespace caem em SECOES_POR_ROTA.
 SECOES_POR_NAMESPACE = {}
-SECOES_POR_ROTA = {"home": "inicio"}
+SECOES_POR_ROTA = {
+    "home": "inicio",
+    "painel": "painel",
+    "pacientes": "pacientes",
+    "paciente_criar": "pacientes",
+    "paciente_detalhe": "pacientes",
+    "paciente_editar": "pacientes",
+    "link_criar": "pacientes",
+    "links": "links",
+    "link_revogar": "links",
+    "link_reativar": "links",
+    "formularios": "formularios",
+    "formulario_criar": "formularios",
+    "formulario_editar": "formularios",
+    "formulario_versao": "formularios",
+    "formulario_publicar": "formularios",
+    "formulario_duplicar": "formularios",
+    "campo_criar": "formularios",
+    "campo_editar": "formularios",
+    "campo_excluir": "formularios",
+    "campo_mover": "formularios",
+    "respostas": "respostas",
+    "resposta_detalhe": "respostas",
+    "resposta_exportar": "respostas",
+    "anexo_baixar": "respostas",
+}
 
 
 def contexto_app(request):
@@ -22,7 +47,9 @@ def _secao_da_rota(rota):
     if rota is None:
         return ""
     if rota.namespace:
-        return SECOES_POR_NAMESPACE.get(rota.namespace, "")
+        secao = SECOES_POR_NAMESPACE.get(rota.namespace)
+        if secao:
+            return secao
     return SECOES_POR_ROTA.get(rota.url_name, "")
 
 

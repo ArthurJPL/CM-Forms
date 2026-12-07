@@ -13,4 +13,4 @@ class Template403Tests(SimpleTestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertIn("Acesso não autorizado", response.content.decode())
-        self.assertIn("Voltar ao início", response.content.decode())
+        self.assertIn("Voltar ao painel", response.content.decode())

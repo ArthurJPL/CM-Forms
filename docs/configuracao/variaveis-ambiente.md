@@ -43,13 +43,29 @@ DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8001,http://127.0.0.1:8001
 
 O banco é externo: nenhum arquivo Compose sobe PostgreSQL. As mesmas variáveis servem ao desenvolvimento, à implantação e à suíte.
 
+Há duas formas de configurar a conexão. A primeira tem precedência:
+
 | Variável | Descrição |
 | --- | --- |
+| `DATABASE_URL` | URL completa do banco (ex.: Neon/Render). Quando definida, substitui `POSTGRES_*`; `sslmode` e `channel_binding` da query são repassados ao driver |
 | `POSTGRES_DB` | nome do banco do projeto, já existente no servidor |
 | `POSTGRES_USER` | usuário do banco; precisa de `CREATEDB` para a suíte criar e remover `test_<POSTGRES_DB>` |
 | `POSTGRES_PASSWORD` | senha do banco |
 | `POSTGRES_HOST` | servidor do banco: hostname ou IP; `host.docker.internal` para um PostgreSQL no próprio host. Não use `localhost` (padrão do código fora do Compose) |
 | `POSTGRES_PORT` | porta do servidor, normalmente `5432` |
+| `POSTGRES_SSLMODE` | modo TLS do driver quando se usa `POSTGRES_*` (ex.: `require` no Neon) |
+| `POSTGRES_CHANNEL_BINDING` | canal binding do driver quando se usa `POSTGRES_*` (ex.: `require` no Neon) |
+| `POSTGRES_CONN_MAX_AGE` | tempo de vida da conexão em segundos (padrão `300`); combinado com `CONN_HEALTH_CHECKS` evita conexão morta após suspensão do banco |
+| `POSTGRES_DISABLE_SERVER_SIDE_CURSORS` | `True` (padrão) desabilita cursores no servidor; necessário para conexões pooled (`-pooler`) |
+
+Exemplo com Neon:
+
+```dotenv
+# Conexão direta (host sem -pooler) para migrations e testes
+DATABASE_URL=postgresql://usuario:senha@ep-xxxx.c-5.us-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+```
+
+A suíte (`docker-compose.test.yml`) passa apenas `POSTGRES_*`; para testar contra o Neon, preencha essas variáveis com a conexão direta. Em produção no Render, `DATABASE_URL` é suficiente.
 
 ## SMTP
 

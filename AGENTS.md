@@ -88,7 +88,7 @@ Organização de cada app de domínio: pacotes `models/`, `views/` e `admin/` co
 
 ## Banco de dados
 
-Um único alias `default`: PostgreSQL 17 **externo**, apontado por `POSTGRES_*` no `.env`. Não acrescente serviço de banco aos arquivos Compose. Em desenvolvimento local, o banco pode ser um container avulso (fora dos composes) publicado em `POSTGRES_PORT` e acessível por `host.docker.internal`.
+Um único alias `default`: PostgreSQL 17 **externo**, apontado por `POSTGRES_*` no `.env` (ou por `DATABASE_URL`, que tem precedência e é o formato usado no Neon/Render). Não acrescente serviço de banco aos arquivos Compose. Em desenvolvimento local, o banco pode ser um container avulso (fora dos composes) publicado em `POSTGRES_PORT` e acessível por `host.docker.internal`. Use a conexão direta (sem `-pooler`) para migrations e testes; o runtime pode usar a pooled com `POSTGRES_DISABLE_SERVER_SIDE_CURSORS=True`.
 
 As migrations ficam em `src/apps/<app>/migrations/` e são versionadas. O namespace Python `apps.<nome>` não altera o label Django do app: dependências e relações nas migrations usam labels simples como `core`. Crie migrations somente quando modelos Django forem alterados. Revise os arquivos gerados antes de aplicar. Não gere migrations vazias ou não relacionadas à tarefa. O serviço `migrate` do compose completo executa apenas `migrate --noinput`; gere e revise as migrations antes da implantação. Fluxo completo em [`docs/desenvolvimento/migrations.md`](docs/desenvolvimento/migrations.md).
 
@@ -146,6 +146,7 @@ Tasks vivem em `src/apps/<app>/tasks.py`, chamam `services/` e fecham as conexõ
 - `DEBUG` só é ativado pela string `True`;
 - `DJANGO_ALLOWED_HOSTS` e `DJANGO_CSRF_TRUSTED_ORIGINS` são listas separadas por vírgula, sem colchetes;
 - `POSTGRES_HOST` aponta para o PostgreSQL externo (`host.docker.internal` para um banco no próprio host), nunca `localhost`;
+- `DATABASE_URL`, quando definida, substitui `POSTGRES_*`; `sslmode`/`channel_binding` da query são repassados ao driver. No Neon exigem TLS (`sslmode=require`); a suíte continua lendo `POSTGRES_*`;
 - `pyproject.toml` declara apenas as dependências diretas e `poetry.lock` fixa todo o ambiente;
 - use Poetry 2.4 e versione `pyproject.toml` e `poetry.lock` juntos;
 - use o Poetry no host apenas para editar e validar os arquivos (`poetry add --lock`, `poetry remove --lock`, `poetry check --lock`);

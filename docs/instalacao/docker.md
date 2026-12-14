@@ -95,6 +95,8 @@ Acesse:
 
 Os serviços contínuos usam `restart: unless-stopped`. O serviço `migrate` executa apenas `migrate --noinput`; as migrations devem ser geradas e revisadas antes da implantação.
 
+Fora do Compose (por exemplo, no Render), não existe o Nginx para servir `/static/`. A aplicação usa **WhiteNoise**: o `collectstatic --noinput` roda no build da imagem (com `SECRET_KEY` provisória) e o Gunicorn serve os arquivos de `STATIC_ROOT`. Nesse cenário, o comando do serviço web pode ser apenas `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`.
+
 ## Comandos de manutenção
 
 ```bash

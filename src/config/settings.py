@@ -1,5 +1,7 @@
 from pathlib import Path
 import os
+from urllib.parse import parse_qs, unquote, urlparse
+
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -37,6 +39,7 @@ TAILWIND_APP_NAME = 'theme'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -68,14 +71,57 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-DATABASES = {
-    "default": {
+def _configuracao_banco():
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if database_url:
+        url = urlparse(database_url)
+        parametros = parse_qs(url.query)
+        opcoes = {
+            chave: parametros[chave][0]
+            for chave in ("sslmode", "channel_binding")
+            if parametros.get(chave)
+        }
+        banco = {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(url.path.lstrip("/")),
+            "USER": unquote(url.username or ""),
+            "PASSWORD": unquote(url.password or ""),
+            "HOST": url.hostname or "",
+            "PORT": str(url.port or 5432),
+        }
+        if opcoes:
+            banco["OPTIONS"] = opcoes
+        return banco
+
+    opcoes = {
+        chave: os.getenv(variavel).strip()
+        for chave, variavel in (
+            ("sslmode", "POSTGRES_SSLMODE"),
+            ("channel_binding", "POSTGRES_CHANNEL_BINDING"),
+        )
+        if os.getenv(variavel, "").strip()
+    }
+    banco = {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.getenv("POSTGRES_DB"),
         "USER": os.getenv("POSTGRES_USER"),
         "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
         "HOST": os.getenv("POSTGRES_HOST", "localhost"),
         "PORT": os.getenv("POSTGRES_PORT", "5432"),
+    }
+    if opcoes:
+        banco["OPTIONS"] = opcoes
+    return banco
+
+
+DATABASES = {
+    "default": {
+        **_configuracao_banco(),
+        "CONN_MAX_AGE": int(os.getenv("POSTGRES_CONN_MAX_AGE", "300")),
+        "CONN_HEALTH_CHECKS": True,
+        "DISABLE_SERVER_SIDE_CURSORS": (
+            os.getenv("POSTGRES_DISABLE_SERVER_SIDE_CURSORS", "True") == "True"
+        ),
     },
 }
 
@@ -123,6 +169,11 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = PROJECT_ROOT / 'media'
 
 STATIC_ROOT = PROJECT_ROOT / 'staticfiles'
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

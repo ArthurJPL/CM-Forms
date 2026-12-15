@@ -14,6 +14,7 @@
 
 ## Desenvolvimento
 
+- [Gitflow](desenvolvimento/gitflow.md) — `main` de produção, `develop` de integração e branches `feature/*`, `release/*` e `hotfix/*`.
 - [Fluxo local com Docker Compose](desenvolvimento/fluxo-local.md) — ambiente de desenvolvimento, atalhos do `Makefile`, comandos frequentes, como adicionar uma nova área.
 - [Testes automatizados](desenvolvimento/testes.md) — camadas `unit`/`integration`/`e2e`, helpers compartilhados, `make test` e Bandit em ambiente isolado.
 - [Dependências Python com Poetry](desenvolvimento/dependencias-poetry.md).

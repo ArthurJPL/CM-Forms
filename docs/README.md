@@ -30,6 +30,7 @@
 ## Operação
 
 - [Celery e tarefas](operacao/celery-e-tarefas.md).
+- [Saúde e disponibilidade](operacao/saude-e-disponibilidade.md) — endpoint `/health` e keep-alive no Render com cron-job.org.
 
 ## Interface
 

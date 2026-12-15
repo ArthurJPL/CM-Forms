@@ -47,6 +47,7 @@ A coluna **Em uso** indica em quais templates o componente já está implementad
 | Grupo | Componente | Arquivo | Em uso |
 |---|---|---|---|
 | Fundamentos | Tema e tokens | [tema-e-tokens.md](tema-e-tokens.md) | `styles.css` |
+| Fundamentos | Marca | [marca.md](marca.md) | `base.html`, `base_publica.html`, `core/login.html` |
 | Dados e listas | Paginação | [paginacao.md](paginacao.md) | `anamnese/pacientes/lista.html`, `anamnese/links/lista.html`, `anamnese/respostas/lista.html` |
 
 ## Origem

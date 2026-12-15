@@ -169,6 +169,7 @@ As dependências Python são declaradas em `pyproject.toml` e fixadas em `poetry
 | `src/apps/anamnese/` | pacientes, formulários versionados, links públicos, respostas/anexos, auditoria e CSV |
 | `src/apps/theme/` | front-end com Tailwind CSS / DaisyUI (tema Soft UI `base`, azul névoa/ciano Doppler) |
 | `src/templates/` | templates compartilhados (`base.html`, `403.html`, `partials/`) e uma pasta por app |
+| `src/static/` | ativos estáticos compartilhados (logo e favicon em `img/`) |
 | `src/tests/` | testes automatizados por app e camada (`unit/`, `integration/`, `e2e/`) e helpers em `_apoio.py` |
 | `scripts/utils/` | utilitários de desenvolvimento (ex. `popular_banco.py`) |
 | `docs/` | documentação técnica ([índice](docs/README.md)) |

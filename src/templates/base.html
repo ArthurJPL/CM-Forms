@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block titulo %}Painel{% endblock %} — {{ app_nome }}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     {% block fontes %}
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,14 +18,8 @@
 <div class="min-h-screen lg:flex">
     <aside class="hidden w-[264px] shrink-0 p-4 lg:block">
         <div class="sticky top-4 flex h-[calc(100vh-2rem)] flex-col gap-4">
-            <a href="{% url 'anamnese:painel' %}" class="flex items-center gap-3 rounded-3xl bg-soft-gradient px-5 py-5 text-white shadow-soft">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-lg font-bold uppercase backdrop-blur">
-                    {{ app_nome|slice:":1" }}
-                </span>
-                <span class="min-w-0">
-                    <span class="block truncate text-sm font-bold">{{ app_nome }}</span>
-                    <span class="block text-[11px] font-medium text-white/70">Gestão clínica</span>
-                </span>
+            <a href="{% url 'anamnese:painel' %}" class="flex items-center justify-center rounded-3xl bg-soft-gradient px-5 py-5 shadow-soft" aria-label="{{ app_nome }} — Gestão clínica">
+                <img src="{% static 'img/logo-branca.svg' %}" alt="{{ app_nome }}" class="h-9 w-auto max-w-full">
             </a>
 
             <nav class="flex flex-1 flex-col gap-1 overflow-y-auto rounded-3xl bg-base-100 p-3 shadow-soft" aria-label="Principal">
@@ -109,6 +104,8 @@
                         </li>
                     </ul>
                 </details>
+
+                <img src="{% static 'img/logo.svg' %}" alt="{{ app_nome }}" class="h-6 w-auto shrink-0 lg:hidden">
 
                 <div class="min-w-0 flex-1">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-base-content/45">{% block secao %}Anamnese{% endblock %}</p>

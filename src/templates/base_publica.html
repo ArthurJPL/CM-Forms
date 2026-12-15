@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <title>{% block titulo %}Formulário{% endblock %} — {{ app_nome }}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
     {% block fontes %}
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,13 +18,8 @@
 {% block corpo %}
 <div class="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 py-6 sm:px-6">
     <header class="flex items-center gap-3">
-        <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-soft-gradient text-lg font-bold uppercase text-white shadow-soft">
-            {{ app_nome|slice:":1" }}
-        </span>
-        <div class="min-w-0">
-            <p class="truncate text-sm font-bold text-neutral">{{ app_nome }}</p>
-            <p class="text-[11px] text-base-content/50">Formulário seguro de anamnese</p>
-        </div>
+        <img src="{% static 'img/logo.svg' %}" alt="{{ app_nome }}" class="h-10 w-auto max-w-[65%] shrink-0">
+        <p class="min-w-0 text-[11px] leading-snug text-base-content/50">Formulário seguro de anamnese</p>
     </header>
 
     <main class="flex-1 py-6">

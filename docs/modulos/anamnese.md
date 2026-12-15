@@ -50,6 +50,9 @@ consulta as respostas, baixa anexos/assinaturas e exporta CSV.
 
 ### Formulários e versionamento
 
+- A migration de dados `0002_formulario_nevoa_mental_climaterio` cria e publica o formulário
+  "Névoa Mental do Climatério" (6 seções em múltipla escolha e consentimento LGPD) em qualquer
+  ambiente que rode `migrate`; a migration é idempotente e reversível.
 - `services/formularios.py` valida nome/rótulo/tipo, opções (mínimo 2), escala (1–11 pontos) e a
   condição de exibição (campo anterior, operador válido e valor quando exigido).
 - Rascunho aceita edição; publicar congela a versão. Abrir o construtor depois de publicado cria uma

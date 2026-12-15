@@ -51,12 +51,15 @@ Telas com dados fictícios de demonstração.
   de produção, o diretório é o volume nomeado `media_files`. O download passa por
   `anamnese:anexo_baixar` e é restrito a gestores.
 
-Para popular três modelos de exemplo (Anamnese Geral Adulto, Pediátrica/Responsável e Histórico
-Clínico), use:
+Para popular o cenário completo de desenvolvimento (setores, usuários, os três modelos de exemplo,
+pacientes, links em todos os estados e uma resposta com anexo e assinatura), use:
 
 ```bash
-docker compose -f docker-compose.dev.yml exec django-web python manage.py seed_anamnese
+docker compose -f docker-compose.dev.yml exec django-web python /app/scripts/utils/popular_banco.py
 ```
+
+O comando `seed_anamnese` continua disponível para criar apenas os três modelos de formulário
+(Anamnese Geral Adulto, Pediátrica/Responsável e Histórico Clínico).
 
 O pacote Django continua se chamando `config` — não é preciso renomeá-lo.
 
@@ -98,11 +101,10 @@ docker compose -f docker-compose.dev.yml up --build
 docker compose -f docker-compose.dev.yml exec django-web python manage.py createsuperuser
 ```
 
-Opcionalmente, popule setores e usuários de exemplo e os modelos de anamnese:
+Opcionalmente, popule o cenário completo de desenvolvimento:
 
 ```bash
 docker compose -f docker-compose.dev.yml exec django-web python /app/scripts/utils/popular_banco.py
-docker compose -f docker-compose.dev.yml exec django-web python manage.py seed_anamnese
 ```
 
 ### 4. Acessar

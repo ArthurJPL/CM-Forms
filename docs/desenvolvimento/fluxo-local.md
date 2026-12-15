@@ -110,7 +110,7 @@ docker compose -f docker-compose.dev.yml exec django-web python manage.py migrat
 # Criar superusuário dentro do container
 docker compose -f docker-compose.dev.yml exec django-web python manage.py createsuperuser
 
-# Popular setores e usuários de exemplo (só com DEBUG=True)
+# Popular o cenário completo de desenvolvimento (só com DEBUG=True)
 docker compose -f docker-compose.dev.yml exec django-web python /app/scripts/utils/popular_banco.py
 
 # Abrir o shell Django dentro do container
